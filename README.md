@@ -12,7 +12,7 @@ Original, compact, Apple-inspired desktop UI styling for Wang GUI. Light and dar
 
 ## Install / 使用
 
-Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `051ff428c72a6429ec65f0363e03dfad29206bb9`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
+Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `d5ec924da7bdf1270811cdc2bf02b69caebe9d75`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
 
 ```toml
 [dependencies]

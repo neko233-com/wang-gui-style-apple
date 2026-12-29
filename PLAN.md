@@ -13,3 +13,5 @@
 - [ ] Physical focus/input, keyboard/IME and accessibility integration are application responsibilities; measured interactive proofs separate.
 - [ ] Windows DX12/WGL and Linux GLX representative style gallery readback (native hosts implemented by base GUI, not yet retested here).
 - [ ] Full release verification/version tag after the above agreed gates and compatible native host cleanup; no blanket production 100% claim.
+
+- [x] Exact GUI d5ec924 repin (native Metal/CGL PNG color/alpha fixes and independent opt-in Dev subpackage); strict style source and actual sampled Metal/CGL gallery both pass eight masked captions/14 hits/one scene copy/two fallbacks. Style does not import Dev.
