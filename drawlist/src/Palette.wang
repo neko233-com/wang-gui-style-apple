@@ -1,0 +1,20 @@
+// One original palette shared by traditional UI and pure drawlist controls.
+@Version("1")
+pub class Tokens {
+    IsDark:bool;
+    Window:int64; Panel:int64; Toolbar:int64; Field:int64; Inset:int64; Border:int64; CanvasEven:int64; CanvasOdd:int64;
+    Text:int64; Muted:int64; Accent:int64; AccentText:int64; Selected:int64; SelectedText:int64;
+    Disabled:int64; DisabledText:int64; Focus:int64; Danger:int64; DangerText:int64;
+}
+pub fn Light()->Tokens{
+    return new Tokens{IsDark:false,Window:0xf4f5f7,Panel:0xffffff,Toolbar:0xebedf0,Field:0xffffff,
+        Inset:0xe6e8ec,Border:0xc5c9d0,CanvasEven:0xe8ebef,CanvasOdd:0xf4f6f8,Text:0x1c2430,Muted:0x4b5565,Accent:0x1462d2,AccentText:0xffffff,
+        Selected:0xd9e9ff,SelectedText:0x123c76,Disabled:0xe4e7ec,DisabledText:0x586473,
+        Focus:0x2059bd,Danger:0xb42318,DangerText:0xffffff};
+}
+pub fn Dark()->Tokens{
+    return new Tokens{IsDark:true,Window:0x202126,Panel:0x2a2c31,Toolbar:0x25272d,Field:0x191b20,
+        Inset:0x17191d,Border:0x51555d,CanvasEven:0x1e2024,CanvasOdd:0x282b30,Text:0xf2f4f7,Muted:0xb8bec8,Accent:0x82b6ff,AccentText:0x101b2b,
+        Selected:0x344c70,SelectedText:0xe9f2ff,Disabled:0x32353c,DisabledText:0xa0a5af,
+        Focus:0x82b6ff,Danger:0xf08f86,DangerText:0x271213};
+}

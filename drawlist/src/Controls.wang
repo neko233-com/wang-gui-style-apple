@@ -1,0 +1,16 @@
+// Original theme tokens + shared pure WGDL geometry. No platform host.
+import paint;
+import "Palette.wang" as palette;
+@Version("1")
+pub fn Light()->palette.Tokens{return palette.Light();}
+pub fn Dark()->palette.Tokens{return palette.Dark();}
+pub fn Switch(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,w:int64,h:int64,on:bool,enabled:bool)->bool{
+    var knob=t.Text;if(on){knob=t.AccentText;}if(!enabled){knob=t.DisabledText;}
+    return d.Switch(id,x,y,w,h,on,enabled,t.Accent,t.Inset,t.Disabled,knob);
+}
+pub fn Checkbox(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size:int64,state:int32,enabled:bool)->bool{
+    var ink=t.AccentText;if(!enabled){ink=t.DisabledText;}return d.Checkbox(id,x,y,size,state,enabled,t.Border,t.Field,t.Accent,t.Disabled,ink);
+}
+pub fn Radio(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size:int64,on:bool,enabled:bool)->bool{
+    return d.Radio(id,x,y,size,on,enabled,t.Border,t.Field,t.Accent,t.Disabled,t.Accent);
+}

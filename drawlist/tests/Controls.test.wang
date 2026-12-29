@@ -1,0 +1,21 @@
+import paint;
+import "../src/Controls.wang" as style;
+@Version("1")
+@Test
+fn PureThemeRecordSameGeometryAndStableSemantics(){
+    const dark=style.Dark();const light=style.Light();
+    AssertEq(dark.Accent,0x82b6ff);AssertEq(light.Accent,0x1462d2);
+    var d=paint.Create(200,100,dark.Window,512,8);var l=paint.Create(200,100,light.Window,512,8);
+    Assert(style.Switch(d,dark,"switch",8,8,48,24,true,true));Assert(style.Checkbox(d,dark,"check",8,44,24,1,true));Assert(style.Radio(d,dark,"radio",70,44,24,true,true));
+    Assert(style.Switch(l,light,"switch",8,8,48,24,true,true));Assert(style.Checkbox(l,light,"check",8,44,24,1,true));Assert(style.Radio(l,light,"radio",70,44,24,true,true));
+    const a=d.Packet();const b=l.Packet();Assert(a.Ok&&b.Ok);AssertEq(a.Commands,b.Commands);AssertEq(a.Hits,3);AssertEq(a.HitSha256,b.HitSha256);Assert(a.Sha256!=b.Sha256);Assert(paint.InspectPacket(a.Data).Ok&&paint.InspectPacket(b.Data).Ok);
+    for i in 0..d.Count(){const x=d.CommandAt(i);const y=l.CommandAt(i);AssertEq(x.Kind,y.Kind);AssertEq(x.AX,y.AX);AssertEq(x.AY,y.AY);AssertEq(x.BX,y.BX);AssertEq(x.BY,y.BY);AssertEq(x.CX,y.CX);AssertEq(x.CY,y.CY);}
+    AssertEq(d.TopHit(9,9).Id,"switch");AssertEq(d.TopHit(71,45).Id,"radio");
+}
+@Test
+fn DisabledAndBudgetFailClosed(){
+    const dark=style.Dark();var d=paint.Create(80,80,dark.Window,128,1);Assert(style.Switch(d,dark,"disabled",0,0,48,24,true,false));AssertEq(d.HitCount(),0);
+    const before=d.Count();Assert(!style.Checkbox(d,dark,"invalid",0,30,12,1,true));AssertEq(d.Count(),before);
+    Assert(style.Checkbox(d,dark,"check",0,30,24,2,true));AssertEq(d.HitCount(),1);const count=d.Count();Assert(!style.Radio(d,dark,"excess",30,30,24,true,true));AssertEq(d.Count(),count);
+    Assert(d.Packet().Ok);
+}

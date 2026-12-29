@@ -27,3 +27,20 @@
 - [x] Exact GUI `a94f2792ac331f749fe1e30ca8f4254ae283244a` coherent dependency update for GUID browser, virtual grid, sparse selection and Dev batch selectors. Style imports no Dev. Strict 21 modules/1274 functions/84 structs, focused 4/4 VM/native each and actual M4 Metal/CGL sampled 1160×700 gallery 8 masks/14 hits/1 snapshot/2 fallbacks. Compiler SHA-256 `f9ea0fc28a1f58e8e5eb2f7cd89ec2563f19428b0724673b7f190b3a569d0504`; OpenSpine consumer and other platform gates separate.
 
 - [x] Coherent OpenSpine tint/asset-refactor dependency pin GUI `bfa53d5a4f32a102d3aa1e491e6d6aba77d59864` (actual M4/CGL/DX12 straight-alpha triangle and bounded GUID rename-plan admission). Style imports no Dev. Strict21 modules/1288 functions/85 structs, 4/4 VM/native each and actual M4 Metal/CGL sampled 1160×700 gallery 8 masks/14 hits/1 snapshot/2 fallbacks. Compiler SHA-256 `d7db03dec328b256bb1a60fd5bfcbe4c1893bf5a8288b46ef862dfa3f72b2fcf`; actual app adoption and other platform style galleries separate.
+
+
+## Self-drawn stock0 theme path
+- [x] Independent pure drawlist style subpackage, typed v3 exact wang-gui
+  drawlist commit be081ad1ece7bcd2bac7c2ed12a6fa6355420965. Shared original
+  light/dark Palette token source used by traditional root theme and pure
+  WGDL switch/checkbox/radio, no duplicated token literals or platform
+  widget/host. Lighter/darker themes change only paint colors, same geometry
+  and semantic hit digest; disabled/invalid/budget refusals. Strict ownership
+  zero pure5 modules/126 functions/16 structs and traditional22/1302/86;
+  pure VM2/2 + traditional VM4/4. Existing traditional GUI exact lock remains
+  unchanged pending typed stock0 host.
+- [ ] Final stock0 GPU provider, deterministic own licensed-font layout/raster
+  and actual cross-platform pixel/semantic tolerance; no old hosted fallback.
+  Explicit SystemNative file picker optional typed OS service only; WangSelfDrawn
+  remains independent, not an appearance fallback. First-party optional
+  libraries all stock0, mode1 only user-supplied foreign C.

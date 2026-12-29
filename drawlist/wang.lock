@@ -1,0 +1,9 @@
+version = 3
+
+[[packages]]
+name = "paint"
+git = "https://github.com/neko233-com/wang-gui"
+selector = "branch"
+tag = "main"
+subdir = "drawlist"
+commit = "be081ad1ece7bcd2bac7c2ed12a6fa6355420965"

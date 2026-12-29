@@ -66,3 +66,7 @@ Use a compatible native Wang 1.0.9 development compiler. `WANG` is its executabl
 Run the gallery executable from an owned scratch directory with arguments `metal gallery.bmp` or `default gallery.bmp` (Mac CGL), or `d3d12 gallery.bmp` on an appropriate Windows host. Relative capture paths respect native FS scoping; the one-shot gallery validates pixels and then closes. Native current glass gate: Metal/CGL 1160×700, eight masked captions, 14 exact hits, one scene copy and two solid fallbacks; reduced-only frame has zero copies. No physical input, Windows/Linux rendering or full accessibility certification is claimed. Actual first gate: pure ownership check, VM/native semantics 3/3 each, native Metal and CGL 1160×700 pixel proof with 22 enabled hits and exact caller segment IDs.
 
 MIT. Apple and macOS names are used descriptively; no affiliation or endorsement is implied.
+
+## Pure stock0 themed draw list
+
+The independently installable [drawlist style subpackage](drawlist/README.md) pins exact pure WGDL, uses the same original palette as the traditional root style and records self-drawn switch/checkbox/radio geometry without OS widget appearance or font. Theme colors alter the paint digest, not hit identity/geometry. Actual stock native GPU/provider evidence remains separate; no implicit mode1.

@@ -1,0 +1,8 @@
+[package]
+name = "wang-gui-style-apple-drawlist"
+version = "0.1.0"
+entry = "src/Controls.wang"
+description = "Pure deterministic themed controls over independently installed WGDL"
+
+[dependencies]
+paint = { git_package = { origin = "https://github.com/neko233-com/wang-gui", branch = "main", subdir = "drawlist" } }
