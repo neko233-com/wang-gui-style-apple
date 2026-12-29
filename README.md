@@ -49,6 +49,8 @@ Verified actual Metal and CGL 1160×700 with 14 unique enabled hits, one scene c
 
 中文：真实采样已实现，规则/清透两种玻璃材质，仅用于悬浮导航、工具条和 HUD。内容层不要叠加玻璃；降低透明度时使用显式实色回退，不宣称原生 iOS 27 系统 API。当前标签使用透明缓存字形遮罩，清透材质增加局部半透明对比度衬底；不支持时显式回退。
 
+Actual readability audit (M4 Metal and CGL): `examples/GlassCaptionContrastProbe.wang` pairs a real masked caption against an otherwise identical blank glass pane over black, white and high-detail checker scenes in dark/light and regular/clear. Each sample has 163–178 near-full-coverage glyph-core pixels (within two RGB levels of theme ink). Across 12 sampled cases per renderer, minimum measured WCAG-formula core contrast was 5.037:1 (dark regular on white); clear dark minimum 5.515:1, light minimum 7.680:1. Explicit reduced-only frame minimum 12.457:1 with zero scene copies. Both renderers matched. This is measured glyph-core readability, not anti-aliased edge contrast or OS accessibility certification; no material flattening or palette change was needed.
+
 ## Verify locally
 
 Use a compatible native Wang 1.0.9 development compiler. `WANG` is its executable path.

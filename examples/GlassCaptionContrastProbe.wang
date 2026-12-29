@@ -1,0 +1,43 @@
+// Real GPU readback of full-coverage glyph cores against matched blank glass.
+// Does not count anti-aliased edge pixels as full text color or claim OS accessibility certification.
+import gui;
+import "../src/AppleStyle.wang" as apple;
+import fs;
+import os;
+@Version("1")
+fn Pixel(frame:bytes,w:int64,h:int64,x:int64,y:int64)->int64{
+    const at=(54+((h-1-y)*w+x)*4) as int32;return (frame[at+2] as int64)*65536+(frame[at+1] as int64)*256+(frame[at] as int64);
+}
+fn NearInk(rgb:int64,ink:int64)->bool{
+    return Math.Iabs(rgb/65536-ink/65536)<=2&&Math.Iabs(rgb/256%256-ink/256%256)<=2&&Math.Iabs(rgb%256-ink%256)<=2;
+}
+fn Background(v:gui.Ui,y:int64,pattern:int32){
+    if(pattern<2){var color:int64=0;if(pattern==1){color=0xffffff;}gui.box(v,0,y,640,42,color);return;}
+    var x:int64=0;while(x<640){var rgb:int64=0;if((x/12)%2==1){rgb=0xffffff;}gui.box(v,x,y,12,42,rgb);x+=12;}
+}
+fn Case(v:gui.Ui,t:apple.Theme,y:int64,variant:string,reduced:bool){
+    const a=apple.GlassLabel(v,t,20,y+5,200,32,"MMMMMMMM",variant,reduced);
+    const b=apple.GlassLabel(v,t,260,y+5,200,32," ",variant,reduced);
+    Assert(a.Ok&&b.Ok&&a.MaskedCaptions==1&&b.MaskedCaptions==1);
+    if(reduced){Assert(a.Fallback&&b.Fallback&&!a.Sampled&&!b.Sampled);}else{Assert(a.Sampled&&b.Sampled&&!a.Fallback&&!b.Fallback);}
+}
+fn Measure(frame:bytes,w:int64,h:int64,t:apple.Theme,y:int64,label:string){
+    var count:int64=0;var minimum:float64=100.0;var yy:int64=y+12;
+    while(yy<y+32){var x:int64=32;while(x<208){const ink=Pixel(frame,w,h,x,yy);const background=Pixel(frame,w,h,x+240,yy);
+        if(ink!=background&&NearInk(ink,t.Text)){count+=1;minimum=Math.Min(minimum,apple.ContrastRatio(ink,background));}x+=1;}yy+=1;}
+    Io.Println("glass-core-contrast "+label+" ratio="+ToString(minimum)+" core-pixels="+ToString(count));
+    Assert(count>=20);Assert(minimum>=4.5);
+}
+fn main(){
+    const args=os.args();AssertEq(args.Len(),2);const choice=args.Get(0);var requested=choice;if(choice=="default"){requested="";}else{AssertEq(choice,"metal");}
+    const v=gui.window_backend("Wang glass contrast probe",640,560,false,requested);gui.poll(v);Assert(v.width>=640&&v.height>=540);
+    const light=apple.Light();const dark=apple.Dark();gui.begin(v);gui.box(v,0,0,v.width,v.height,0x18191f);
+    var row:int32=0;while(row<12){Background(v,8+(row as int64)*42,row%3);row+=1;}
+    row=0;while(row<12){var theme=apple.Light();if(row>=6){theme=apple.Dark();}var variant="regular";if((row/3)%2==1){variant="clear";}Case(v,theme,8+(row as int64)*42,variant,false);row+=1;}
+    v.capture_path=args.Get(1);gui.present(v);AssertEq(gui.glass_snapshot_count(v),1);
+    const width=v.width;const height=v.height;const frame=fs.read_byte_buf(args.Get(1));AssertEq(frame.Len() as int64,54+width*height*4);
+    row=0;while(row<12){var theme=apple.Light();var name="light";if(row>=6){theme=apple.Dark();name="dark";}var variant="regular";if((row/3)%2==1){variant="clear";}Measure(frame,width,height,theme,8+(row as int64)*42,gui.backend(v)+"-"+name+"-"+variant+"-"+ToString(row%3));row+=1;}
+    // Reduced-only frame: zero GPU backdrop copies, same core contrast proof.
+    gui.begin(v);gui.box(v,0,0,v.width,v.height,0x18191f);Background(v,8,2);Background(v,50,2);Case(v,light,8,"clear",true);Case(v,dark,50,"clear",true);
+    const fallback=args.Get(1)+"-reduced.bmp";v.capture_path=fallback;gui.present(v);AssertEq(gui.glass_snapshot_count(v),0);const reduced=fs.read_byte_buf(fallback);Measure(reduced,width,height,light,8,gui.backend(v)+"-light-reduced");Measure(reduced,width,height,dark,50,gui.backend(v)+"-dark-reduced");gui.shutdown(v);
+}

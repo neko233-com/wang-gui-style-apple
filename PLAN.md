@@ -17,3 +17,5 @@
 - [x] Exact GUI d5ec924 repin (native Metal/CGL PNG color/alpha fixes and independent opt-in Dev subpackage); strict style source and actual sampled Metal/CGL gallery both pass eight masked captions/14 hits/one scene copy/two fallbacks. Style does not import Dev.
 
 - [x] Final coherent dependency pin exact GUI 3d10db2: full standalone strict host ownership and separate native Dev supervisor source. Style imports no Dev; strict 17 modules/1101 functions/61 structs, VM/native 4/4 each, real M4 both renderers standard gallery 22 hits and sampled gallery 8 masks/14 hits/1 copy/2 fallbacks. Final OpenSpine consumer pin acceptance tracked separately.
+
+- [x] Actual native full-coverage glyph-core contrast readback: 12 light/dark regular/clear black/white/checker sampled cases each on M4 Metal+CGL, worst measured 5.037:1; clear dark min5.515:1, light min7.680:1, 163–178 near-full coverage core pixels per case. Reduced-only min12.457:1 and zero backdrop capture. No OS certification or edge-pixel claim; current custom glass retained.
