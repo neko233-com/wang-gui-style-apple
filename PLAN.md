@@ -15,3 +15,5 @@
 - [ ] Full release verification/version tag after the above agreed gates and compatible native host cleanup; no blanket production 100% claim.
 
 - [x] Exact GUI d5ec924 repin (native Metal/CGL PNG color/alpha fixes and independent opt-in Dev subpackage); strict style source and actual sampled Metal/CGL gallery both pass eight masked captions/14 hits/one scene copy/two fallbacks. Style does not import Dev.
+
+- [x] Final coherent dependency pin exact GUI 3d10db2: full standalone strict host ownership and separate native Dev supervisor source. Style imports no Dev; strict 17 modules/1101 functions/61 structs, VM/native 4/4 each, real M4 both renderers standard gallery 22 hits and sampled gallery 8 masks/14 hits/1 copy/2 fallbacks. Final OpenSpine consumer pin acceptance tracked separately.
