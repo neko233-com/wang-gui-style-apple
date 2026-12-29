@@ -215,3 +215,87 @@ pub fn Toggle(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,on:bool
     RoundedRect(v,left,y+3,d,d,d/2,knob);
     if(enabled){gui.hit(v,id,x,y,w,h);}return true;
 }
+
+// Original sampled material inspired by layered functional navigation, not
+// an Apple system API. A caller-supplied reduced transparency preference is
+// respected even on a backend capable of sampling.
+pub class GlassPreset { Ok:bool; Tint:int64; Opacity:float64; Blur:int64; Lens:int64; }
+pub class GlassResult { Ok:bool; Sampled:bool; Fallback:bool; Reason:string; }
+pub fn ResolveGlass(t:Theme,variant:string)->GlassPreset{
+    const p=new GlassPreset{Ok:false,Tint:0,Opacity:0.0,Blur:0,Lens:0};
+    if(!ValidTheme(t)){return p;}
+    if(variant=="regular"){
+        p.Tint=t.Panel;p.Opacity=0.57;p.Blur=8;p.Lens=8;
+    }else if(variant=="clear"){
+        p.Tint=t.Window;p.Opacity=0.18;p.Blur=5;p.Lens=10;
+    }else{return p;}
+    p.Ok=true;return p;
+}
+fn EmptyGlass()->GlassResult{return new GlassResult{Ok:false,Sampled:false,Fallback:false,Reason:"invalid"};}
+// Draw all content before the first glass effect in a frame. Its native host
+// snapshots underlying content once; other panes sample the same scene.
+pub fn GlassPanel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
+    const result=EmptyGlass();const preset=ResolveGlass(t,variant);
+    if(!preset.Ok || !Bounds(x,y,w,h) || w<8 || h<8){return result;}
+    const corner=Radius(w,h,24);
+    if(!reducedTransparency && gui.glass_material(v,x,y,w,h,preset.Tint,preset.Opacity,preset.Blur,corner,preset.Lens)){
+        result.Ok=true;result.Sampled=true;result.Reason="sampled";return result;
+    }
+    // Explicit standard/solid material with the same shape, including the
+    // unsupported backend case. Never report a sampled material for this.
+    result.Ok=Frame(v,x,y,w,h,corner,t.Panel,t.Border,false,t);
+    result.Fallback=result.Ok;
+    if(reducedTransparency){result.Reason="reduced-transparency";}
+    else{result.Reason="gpu-material-unavailable";}
+    return result;
+}
+pub fn GlassToolbar(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
+    if(h<18 || h>80){return EmptyGlass();}
+    return GlassPanel(v,t,x,y,w,h,variant,reducedTransparency);
+}
+// One material for the entire segmented group, never a glass stack. Captions
+// stay on small contrast-checked opaque plates while the existing GUI text
+// raster is opaque. Exact caller IDs remain the sole hit registration.
+pub fn GlassSegmentedIds(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List<string>,ids:List<string>,selected:int32,enabled:bool,focused:int32,variant:string,reducedTransparency:bool)->GlassResult{
+    const count=labels.Len();
+    if(!ValidTheme(t) || !ValidSegmentIds(labels,ids) || !ButtonBounds(x,y,w,h) || selected< -1 || selected>=count
+        || focused< -1 || focused>=count || w<8+(count as int64)*24 || !ResolveGlass(t,variant).Ok){return EmptyGlass();}
+    const result=GlassPanel(v,t,x,y,w,h,variant,reducedTransparency);
+    if(!result.Ok){return result;}
+    var i:int32=0;
+    while(i<count){
+        const left=x+4+(w-8)*(i as int64)/(count as int64);
+        const right=x+4+(w-8)*((i+1) as int64)/(count as int64);
+        var fill=t.Field;var ink=t.Text;var ph=Math.Imin(20,h-6);var margin:int64=4;
+        if(i==selected && enabled){fill=t.Selected;ink=t.SelectedText;ph=h-6;margin=2;}
+        if(!enabled){fill=t.Disabled;ink=t.DisabledText;}
+        const pw=right-left-2*margin;const py=y+(h-ph)/2;const px=left+margin;
+        if(pw<8 || ph<12 || !RoundedRect(v,px,py,pw,ph,Math.Imin(8,ph/2),fill)){
+            result.Ok=false;return result;
+        }
+        const textH=Math.Imin(24,ph); // exact opaque text plate inside material
+        if(!gui.label_sized(v,px+3,py+(ph-textH)/2,pw-6,textH,labels.Get(i),ink,fill)){
+            result.Ok=false;return result;
+        }
+        if(enabled && focused==i){FocusRing(v,t,px,py,pw,ph,Math.Imin(8,ph/2));}
+        if(enabled){gui.hit(v,ids.Get(i),left,y+2,right-left,h-4);}
+        i+=1;
+    }
+    return result;
+}
+// Icon-only floating control: vector glyph leaves the sampled material visible.
+pub fn GlassIconButton(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,kind:string,enabled:bool,focused:bool,variant:string,reducedTransparency:bool)->GlassResult{
+    if(!ValidTheme(t) || !ButtonBounds(x,y,w,h) || id=="" || !ResolveGlass(t,variant).Ok){return EmptyGlass();}
+    if(!enabled){
+        const result=EmptyGlass();result.Ok=IconButton(v,t,id,x,y,w,h,kind,"disabled",false);
+        result.Fallback=result.Ok;result.Reason="disabled-solid";return result;
+    }
+    const result=GlassPanel(v,t,x,y,w,h,variant,reducedTransparency);
+    if(!result.Ok){return result;}
+    // The glyph receives a small local contrast plate, not another material.
+    const size=Math.Imin(18,Math.Imin(w,h)-6);const plate=size+4;
+    RoundedRect(v,x+(w-plate)/2,y+(h-plate)/2,plate,plate,Math.Imin(8,plate/2),t.Field);
+    if(!gui.draw_icon(v,x+(w-size)/2,y+(h-size)/2,size,kind,t.Text)){result.Ok=false;return result;}
+    if(focused){FocusRing(v,t,x,y,w,h,Radius(w,h,24));}
+    gui.hit(v,id,x,y,w,h);return result;
+}

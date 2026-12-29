@@ -21,3 +21,11 @@
 - `Toggle(v,theme,id,x,y,w,h,on,enabled,focused)`: height 20–32, width h+8..80, visual state with optional focus outline; app handles toggle action.
 
 中文：颜色、控件状态与输入行为分离。绘制 API 不触发业务逻辑，所有命中 ID 必须由应用分发。`SegmentedIds` 适合已有 Agent 调试或编辑器语义 ID，不需要改用新 ID。主题不改变项目资源、字体或原生窗口 API。
+
+## Sampled GPU glass
+
+- `ResolveGlass(theme,variant)` → `GlassPreset{Ok,Tint,Opacity,Blur,Lens}`. `regular` mixes panel tint at 0.57, blur 8 px, lens 8 px; `clear` mixes window tint at 0.18, blur 5 px, lens 10 px; original custom values, not OS-defined settings.
+- `GlassPanel(v,theme,x,y,w,h,variant,reducedTransparency)` draws rounded material (radius ≤24 px) with `GlassResult{Ok,Sampled,Fallback,Reason}` (`sampled`, `reduced-transparency`, `gpu-material-unavailable`, or invalid). Reduced preference **never** invokes GPU sampling. If GPU fails/unsupported, draw same-size solid panel fallback. `GlassToolbar` same arguments, bounded 18–80 px height.
+- `GlassSegmentedIds(v,theme,x,y,w,h,labels,ids,selected,enabled,focused,variant,reducedTransparency)` uses one glass pane behind bounded segments, unique caller-supplied IDs and small opaque text plates for caption contrast. No duplicate hits; disabled means no hits. `GlassIconButton(v,theme,id,x,y,w,h,kind,enabled,focused,variant,reducedTransparency)` uses an independent vector glyph and explicit small plate for legibility; disabled is solid and no hit.
+- Native order: draw all underlying scene/content first, then the first glass material request; all panes sample that one immutable GPU snapshot. No glass-on-glass, no sampling of separately added foreground, no arbitrary system backdrop import. Use standard solid/opaque content layers, glass only for floating functional chrome. `gui.glass_snapshot_count` is a measured proof helper.
+- Actual M4 Metal and CGL sampled gallery verified; native DX12 material unsupported (solid fallback); WGL/GLX unverified. The effect is an independent bounded approximation with actual GPU blur/lens/rim, not Apple's native iOS27 API or certification. Custom transparent glyph treatment and physical focus/input remain separate. See [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials) for design inspiration only.

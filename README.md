@@ -2,13 +2,17 @@
 
 Original, compact, Apple-inspired desktop UI styling for Wang GUI. Light and dark semantic themes, rounded surfaces, toolbars, title chrome, segmented controls, buttons, icon buttons, text fields, toggles and focus outlines. Pure Wang; actual drawing is delegated to the existing Wang GUI GPU host. This is not Apple's UI kit, not an OS chrome replacement, and redistributes no proprietary Apple fonts, logos, images or screenshots.
 
-![Native dual-appearance gallery](docs/gallery.png)
+![Original sampled GPU glass gallery](docs/liquid-glass-gallery.png)
+
+*Actual M4 CGL rendering: regular and clear material over a colored synthetic scene. Native GPU samples the underlying content; reduced-transparency fallback is explicitly solid. Text plates are opaque in this scoped version. Not Apple's native iOS material.*
+
+![Base native dual-appearance gallery](docs/gallery.png)
 
 *Actual synthetic native gallery (Apple M4, Metal, 1160×700); no private project or OS screenshot. CGL readback is separately verified.*
 
 ## Install / 使用
 
-Pin compatible named commits in the consumer `wang.lock`. This initial style version uses `wang-gui` exact main `ddbe82ade3f33daed60bf03a025114c2869a3dbb`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
+Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `0b19b2584734189c618c2be80484b2141b2791c1`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
 
 ```toml
 [dependencies]
@@ -37,6 +41,14 @@ fn main() {
 
 中文：可直接使用 `Light()` / `Dark()` 主题及语义色，制作原生紧凑编辑器。应用仍负责布局、业务数据、输入/IME、事件分发、真正的窗口操作。控件只绘制和注册稳定命中 ID；disabled 控件不注册命中区域。主题默认文字/填充对比度 ≥4.5:1，焦点色对窗口/面板 ≥3:1（数学验收，不代表完整无障碍认证）。无 WebView、独立 GPU 宿主、Apple 专有资源或复制系统图稿。
 
+## Sampled Glass / GPU 液态玻璃近似
+
+`GlassPanel`, `GlassToolbar`, `GlassSegmentedIds`, `GlassIconButton` are original custom GPU material controls inspired by [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials), not Apple's OS API. First draw all content, then floating glass navigation/controls. The base GUI takes one immutable scene snapshot per frame and applies rounded masking, blur, edge lens displacement and a directional rim. Choose `regular` (more tint) or `clear` (more scene color) and pass an explicit `reducedTransparency` preference. Unsupported material (including DX12) returns an explicit solid fallback result, not fake sampling. Use `GlassSegmentedIds` to retain exact app action IDs. Current opaque caption plates ensure text contrast while underlying material remains visible around them. Content panels remain standard readable surfaces.
+
+Verified actual Metal and CGL 1160×700 with 14 unique enabled hits, one scene copy and two explicit reduced-transparency fallback panels; a separate reduced-only frame copies zero. Pure style ownership clean and focused semantic tests 4/4 VM/native. `examples/GlassGallery.wang` is the real GPU proof.
+
+中文：真实采样已实现，规则/清透两种玻璃材质，仅用于悬浮导航、工具条和 HUD。内容层不要叠加玻璃；降低透明度时使用显式实色回退，不宣称原生 iOS 27 系统 API。当前标签仍使用清晰的文字底板，后续透明字形独立完善。
+
 ## Verify locally
 
 Use a compatible native Wang 1.0.9 development compiler. `WANG` is its executable path.
@@ -46,6 +58,7 @@ Use a compatible native Wang 1.0.9 development compiler. `WANG` is its executabl
 "$WANG" test tests/AppleStyle.test.wang -j 1 --strict
 "$WANG" test tests/AppleStyle.test.wang --native -j 1 --strict
 "$WANG" build-bin examples/StyleGallery.wang --backend native --no-plugins -o build/gallery
+"$WANG" build-bin examples/GlassGallery.wang --backend native --no-plugins -o build/glass-gallery
 ```
 
 Run the gallery executable from an owned scratch directory with arguments `metal gallery.bmp` or `default gallery.bmp` (Mac CGL), or `d3d12 gallery.bmp` on an appropriate Windows host. Relative capture paths respect native FS scoping; the one-shot gallery validates pixels and then closes. No physical input, Windows/Linux rendering or full accessibility certification is claimed. Actual first gate: pure ownership check, VM/native semantics 3/3 each, native Metal and CGL 1160×700 pixel proof with 22 enabled hits and exact caller segment IDs.

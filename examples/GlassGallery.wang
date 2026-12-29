@@ -1,0 +1,107 @@
+// Original dual-material gallery: draw all content first, sample it once,
+// then compose non-overlapping floating controls. No copied OS/project art.
+import gui;
+import "../src/AppleStyle.wang" as apple;
+import fs;
+import os;
+@Version("1")
+
+fn Pixel(frame:bytes,w:int64,h:int64,x:int64,y:int64)->int64{
+    const at=(54+((h-1-y)*w+x)*4) as int32;
+    return (frame[at+2] as int64)*65536+(frame[at+1] as int64)*256+(frame[at] as int64);
+}
+fn Mix(a:int64,b:int64,i:int64,n:int64)->int64{
+    const r=((a/65536)*(n-i)+(b/65536)*i)/n;
+    const g=((a/256%256)*(n-i)+(b/256%256)*i)/n;
+    const q=((a%256)*(n-i)+(b%256)*i)/n;return r*65536+g*256+q;
+}
+fn Label(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,text:string,bg:int64,muted:bool){
+    var fg=t.Text;if(muted){fg=t.Muted;}
+    Assert(gui.label_sized(v,x,y,w,22,text,fg,bg));
+}
+fn Backdrop(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,h:int64){
+    var a:int64=0x9ec5e8;var b:int64=0xdb9cc0;
+    if(t.IsDark){a=0x172f55;b=0x6c315d;}
+    var i:int64=0;
+    while(i<32){const left=w*i/32;const right=w*(i+1)/32;gui.box(v,x+left,y,right-left,h,Mix(a,b,i,31));i+=1;}
+    // Color blocks and fine lines intentionally cross the floating bar; the
+    // glass samples them, proving more than a semitransparent flat fill.
+    apple.RoundedRect(v,x+30,y+16,w/3,134,24,0x30a9b3);
+    apple.RoundedRect(v,x+w/2-38,y+34,w/2-28,112,24,0xd58a67);
+    var gx=x+12;
+    while(gx<x+w-12){gui.line(v,gx,y+8,gx,y+h-8,Mix(a,0xffffff,1,4));gx+=22;}
+    var gy=y+8;
+    while(gy<y+h-8){gui.line(v,x+8,gy,x+w-8,gy,Mix(b,0x101820,1,3));gy+=22;}
+    const cx=x+w/2;const cy=y+h/2+26;
+    gui.tri(v,cx-135,cy+54,cx-14,cy-90,cx+135,cy+54,0x597fbb);
+    gui.tri(v,cx-135,cy+54,cx-14,cy-10,cx+135,cy+54,0x305e84);
+    gui.tri(v,cx-62,cy+18,cx-14,cy-90,cx+48,cy+14,0x99b8d7);
+    gui.tri(v,cx-14,cy-90,cx+135,cy+54,cx+48,cy+14,0x7c4d91);
+    gui.line(v,cx-105,cy+31,cx-20,cy-35,0xd7f4ff);gui.line(v,cx-20,cy-35,cx+72,cy+26,0xd7f4ff);
+    for i in 0..3{
+        var qx=cx-105;var qy=cy+31;
+        if(i==1){qx=cx-20;qy=cy-35;}else if(i==2){qx=cx+72;qy=cy+26;}
+        apple.RoundedRect(v,qx-5,qy-5,10,10,5,0xd7f4ff);
+    }
+    // Another varied stripe behind bottom HUD and fallback comparison.
+    apple.RoundedRect(v,x+20,y+h-90,w-40,68,24,Mix(a,0xe6a6dd,2,3));
+    var j:int64=0;
+    while(j<12){gui.box(v,x+34+j*(w-68)/12,y+h-76,5,40,Mix(0x1d4c7a,0xf2b967,j,11));j+=1;}
+}
+fn Content(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,h:int64,caption:string){
+    Assert(apple.RoundedRect(v,x,y,w,h,14,t.Window));
+    Assert(apple.TitleBar(v,t,x+1,y+1,w-2,48,"Motion Studio",caption));
+    const bx=x+14;const by=y+62;const bw=w-28;const bh:int64=468;
+    Backdrop(v,t,bx,by,bw,bh);
+    Assert(apple.Panel(v,t,x+14,y+544,w-28,116,"panel"));
+    Label(v,t,x+26,y+552,w-52,"Material fallback",t.Panel,false);
+    Label(v,t,x+26,y+578,w-52,"Reduced transparency keeps controls opaque.",t.Panel,true);
+}
+fn Floating(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,variant:string,prefix:string){
+    const captions:List<string> = List.New();captions.Push("Setup");captions.Push("Animate");captions.Push("Preview");
+    const ids:List<string> = List.New();ids.Push(prefix+"setup");ids.Push(prefix+"animate");ids.Push(prefix+"preview");
+    const nav=apple.GlassSegmentedIds(v,t,x+34,y+86,w-68,40,captions,ids,1,true,-1,variant,false);
+    Assert(nav.Ok && nav.Sampled && !nav.Fallback && nav.Reason=="sampled");
+    const tool=apple.GlassIconButton(v,t,prefix+"inspect",x+w-78,y+145,52,38,"eye",true,false,variant,false);
+    Assert(tool.Ok && tool.Sampled);
+    const toolbar=apple.GlassToolbar(v,t,x+105,y+478,w-210,42,variant,false);
+    Assert(toolbar.Ok && toolbar.Sampled);
+    Assert(apple.IconButton(v,t,prefix+"play",x+119,y+484,42,30,"play","primary",false));
+    Assert(apple.IconButton(v,t,prefix+"pause",x+169,y+484,42,30,"pause","normal",false));
+    Assert(apple.IconButton(v,t,prefix+"fit",x+219,y+484,42,30,"diamond","normal",false));
+    const fallback=apple.GlassPanel(v,t,x+26,y+614,w-52,32,variant,true);
+    Assert(fallback.Ok && fallback.Fallback && !fallback.Sampled && fallback.Reason=="reduced-transparency");
+    Label(v,t,x+38,y+619,w-76,"Solid fallback (explicit preference)",t.Panel,false);
+}
+fn main(){
+    const args=os.args();AssertEq(args.Len(),2);const backend=args.Get(0);const file=args.Get(1);
+    Assert(backend=="metal" || backend=="default");
+    var requested=backend;if(backend=="default"){requested="";}
+    const v=gui.window_backend("Wang GPU sampled glass gallery",1160,700,false,requested);gui.poll(v);
+    Assert(v.width>=1120 && v.height>=680);if(backend=="metal"){AssertEq(gui.backend(v),"metal");}
+    const light=apple.Light();const dark=apple.Dark();const pw=(v.width-48)/2;const right=32+pw;
+    gui.begin(v);gui.box(v,0,0,v.width,v.height,0x16181d);
+    Content(v,light,16,12,pw,v.height-24,"Regular • sampled material");
+    Content(v,dark,right,12,pw,v.height-24,"Clear • sampled material");
+    AssertEq(gui.glass_snapshot_count(v),0);
+    Floating(v,light,16,12,pw,"regular","regular/");
+    Floating(v,dark,right,12,pw,"clear","clear/");
+    AssertEq(v.hits.Len(),14);var i:int32=0;
+    while(i<v.hits.Len()){
+        const id=v.hits.Get(i).id;var j:int32=0;
+        while(j<i){Assert(v.hits.Get(j).id!=id);j+=1;}
+        i+=1;
+    }
+    v.capture_path=file;gui.present(v);AssertEq(gui.glass_snapshot_count(v),1);
+    const width=v.width;const height=v.height;const tag=gui.backend(v);
+    // A material-only reduced-transparency frame never samples the scene.
+    gui.begin(v);gui.box(v,0,0,width,height,light.Window);
+    const reduced=apple.GlassToolbar(v,light,20,20,240,32,"clear",true);
+    Assert(reduced.Ok && reduced.Fallback && !reduced.Sampled);gui.present(v);
+    AssertEq(gui.glass_snapshot_count(v),0);gui.shutdown(v);
+    const f=fs.read_byte_buf(file);AssertEq(f.Len() as int64,54+width*height*4);
+    AssertEq(Pixel(f,width,height,16+pw-38,12+634),light.Panel);
+    AssertEq(Pixel(f,width,height,right+pw-38,12+634),dark.Panel);
+    AssertEq(Pixel(f,width,height,16+pw+5,12+550),0x16181d);
+    Io.Println("sampled-glass-gallery-ok "+tag+" "+ToString(width)+"x"+ToString(height)+" snapshots=1 hits=14 fallback=2");
+}
