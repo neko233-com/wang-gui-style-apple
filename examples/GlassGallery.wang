@@ -61,9 +61,11 @@ fn Floating(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,variant:string,prefix
     const captions:List<string> = List.New();captions.Push("Setup");captions.Push("Animate");captions.Push("Preview");
     const ids:List<string> = List.New();ids.Push(prefix+"setup");ids.Push(prefix+"animate");ids.Push(prefix+"preview");
     const nav=apple.GlassSegmentedIds(v,t,x+34,y+86,w-68,40,captions,ids,1,true,-1,variant,false);
-    Assert(nav.Ok && nav.Sampled && !nav.Fallback && nav.Reason=="sampled");
+    Assert(nav.Ok && nav.Sampled && !nav.Fallback && nav.Reason=="sampled" && nav.MaskedCaptions==3 && nav.OpaqueCaptions==0);
     const tool=apple.GlassIconButton(v,t,prefix+"inspect",x+w-78,y+145,52,38,"eye",true,false,variant,false);
     Assert(tool.Ok && tool.Sampled);
+    const badge=apple.GlassLabel(v,t,x+28,y+145,82,30,"60 fps",variant,false);
+    Assert(badge.Ok && badge.Sampled && badge.MaskedCaptions==1 && badge.OpaqueCaptions==0);
     const toolbar=apple.GlassToolbar(v,t,x+105,y+478,w-210,42,variant,false);
     Assert(toolbar.Ok && toolbar.Sampled);
     Assert(apple.IconButton(v,t,prefix+"play",x+119,y+484,42,30,"play","primary",false));
@@ -103,5 +105,5 @@ fn main(){
     AssertEq(Pixel(f,width,height,16+pw-38,12+634),light.Panel);
     AssertEq(Pixel(f,width,height,right+pw-38,12+634),dark.Panel);
     AssertEq(Pixel(f,width,height,16+pw+5,12+550),0x16181d);
-    Io.Println("sampled-glass-gallery-ok "+tag+" "+ToString(width)+"x"+ToString(height)+" snapshots=1 hits=14 fallback=2");
+    Io.Println("sampled-glass-gallery-ok "+tag+" "+ToString(width)+"x"+ToString(height)+" snapshots=1 hits=14 fallback=2 masked-captions=8");
 }

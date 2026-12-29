@@ -39,6 +39,8 @@ fn GlassVariantsAreExplicitBoundedAndDistinct(){
     const l=apple.Light();const d=apple.Dark();const regular=apple.ResolveGlass(l,"regular");const clear=apple.ResolveGlass(d,"clear");
     Assert(regular.Ok && clear.Ok && regular.Tint==l.Panel && clear.Tint==d.Window);
     Assert(regular.Opacity>clear.Opacity && regular.Blur>clear.Blur && clear.Lens>regular.Lens);
+    Assert(apple.GlassCaptionContrast(l,"regular")>=4.5 && apple.GlassCaptionContrast(l,"clear")>=4.5);
+    Assert(apple.GlassCaptionContrast(d,"regular")>=4.5 && apple.GlassCaptionContrast(d,"clear")>=4.5);
     Assert(regular.Blur>=1 && regular.Blur<=24 && clear.Lens<=12);
     Assert(!apple.ResolveGlass(l,"unknown").Ok);d.Focus=-1;Assert(!apple.ResolveGlass(d,"regular").Ok);
 }

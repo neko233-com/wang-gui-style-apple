@@ -8,7 +8,7 @@
 - [x] Native M4 Metal and CGL synthetic dual-appearance gallery 1160×700: actual pixel assertions for surfaces, selection, focus, disabled and gutter, 22 enabled hits including exact named segments. No private assets.
 - [x] Style semantics 3/3 per VM/native, ownership-checked pure library; English-first API and Chinese usage, Agent skill.
 - [x] First actual sampled glass API on exact GUI 0b19b25: regular/clear, rounded GPU blur/lens/rim, one immutable scene copy, explicit reduced/unsupported solid fallback, exact caller IDs. Native Metal/CGL sample gallery 1160×700, 14 hits, one sampled frame copy and reduced-only frame zero; strict style, 4/4 VM/native semantics.
-- [ ] Transparent glyph mask over glass to remove opaque caption plates without sacrificing contrast (current plates are deliberately explicit).
+- [x] Transparent cached glyph mask on exact GUI 051ff42, clear contrast scrim, regular tint 0.72, explicit fallback/counts and noninteractive GlassLabel. Actual Metal/CGL 1160×700 gallery: eight masked captions, 14 hits, one snapshot, two solid fallbacks, reduced-only zero; 4/4 scoped VM/native semantics.
 - [ ] OpenSpine consumer adopts exact shared GUI/style pins and verifies its actual themed editor layout and glass/reduced capture on the texture-proven CGL default.
 - [ ] Physical focus/input, keyboard/IME and accessibility integration are application responsibilities; measured interactive proofs separate.
 - [ ] Windows DX12/WGL and Linux GLX representative style gallery readback (native hosts implemented by base GUI, not yet retested here).

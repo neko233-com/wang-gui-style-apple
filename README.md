@@ -4,7 +4,7 @@ Original, compact, Apple-inspired desktop UI styling for Wang GUI. Light and dar
 
 ![Original sampled GPU glass gallery](docs/liquid-glass-gallery.png)
 
-*Actual M4 CGL rendering: regular and clear material over a colored synthetic scene. Native GPU samples the underlying content; reduced-transparency fallback is explicitly solid. Text plates are opaque in this scoped version. Not Apple's native iOS material.*
+*Actual M4 CGL rendering: regular and clear material over a colored synthetic scene. Native GPU samples the underlying content; reduced-transparency fallback is explicitly solid. Transparent cached glyph masks show through to sampled glass; clear captions use a translucent contrast scrim. Not Apple's native iOS material.*
 
 ![Base native dual-appearance gallery](docs/gallery.png)
 
@@ -12,7 +12,7 @@ Original, compact, Apple-inspired desktop UI styling for Wang GUI. Light and dar
 
 ## Install / 使用
 
-Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `0b19b2584734189c618c2be80484b2141b2791c1`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
+Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `051ff428c72a6429ec65f0363e03dfad29206bb9`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
 
 ```toml
 [dependencies]
@@ -43,11 +43,11 @@ fn main() {
 
 ## Sampled Glass / GPU 液态玻璃近似
 
-`GlassPanel`, `GlassToolbar`, `GlassSegmentedIds`, `GlassIconButton` are original custom GPU material controls inspired by [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials), not Apple's OS API. First draw all content, then floating glass navigation/controls. The base GUI takes one immutable scene snapshot per frame and applies rounded masking, blur, edge lens displacement and a directional rim. Choose `regular` (more tint) or `clear` (more scene color) and pass an explicit `reducedTransparency` preference. Unsupported material (including DX12) returns an explicit solid fallback result, not fake sampling. Use `GlassSegmentedIds` to retain exact app action IDs. Current opaque caption plates ensure text contrast while underlying material remains visible around them. Content panels remain standard readable surfaces.
+`GlassPanel`, `GlassToolbar`, `GlassSegmentedIds`, `GlassIconButton`, `GlassLabel` are original custom GPU material controls inspired by [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials), not Apple's OS API. First draw all content, then floating glass navigation/controls. The base GUI takes one immutable scene snapshot per frame and applies rounded masking, blur, edge lens displacement and a directional rim. Choose `regular` (more tint) or `clear` (more scene color) and pass an explicit `reducedTransparency` preference. Unsupported material (including DX12) returns an explicit solid fallback result, not fake sampling. Use `GlassSegmentedIds` to retain exact app action IDs. Cached transparent caption masks preserve sampled material; clear uses a translucent contrast scrim. Unsupported masks and disabled controls retain explicit readable fallback. Content panels remain standard readable surfaces.
 
 Verified actual Metal and CGL 1160×700 with 14 unique enabled hits, one scene copy and two explicit reduced-transparency fallback panels; a separate reduced-only frame copies zero. Pure style ownership clean and focused semantic tests 4/4 VM/native. `examples/GlassGallery.wang` is the real GPU proof.
 
-中文：真实采样已实现，规则/清透两种玻璃材质，仅用于悬浮导航、工具条和 HUD。内容层不要叠加玻璃；降低透明度时使用显式实色回退，不宣称原生 iOS 27 系统 API。当前标签仍使用清晰的文字底板，后续透明字形独立完善。
+中文：真实采样已实现，规则/清透两种玻璃材质，仅用于悬浮导航、工具条和 HUD。内容层不要叠加玻璃；降低透明度时使用显式实色回退，不宣称原生 iOS 27 系统 API。当前标签使用透明缓存字形遮罩，清透材质增加局部半透明对比度衬底；不支持时显式回退。
 
 ## Verify locally
 
@@ -61,6 +61,6 @@ Use a compatible native Wang 1.0.9 development compiler. `WANG` is its executabl
 "$WANG" build-bin examples/GlassGallery.wang --backend native --no-plugins -o build/glass-gallery
 ```
 
-Run the gallery executable from an owned scratch directory with arguments `metal gallery.bmp` or `default gallery.bmp` (Mac CGL), or `d3d12 gallery.bmp` on an appropriate Windows host. Relative capture paths respect native FS scoping; the one-shot gallery validates pixels and then closes. No physical input, Windows/Linux rendering or full accessibility certification is claimed. Actual first gate: pure ownership check, VM/native semantics 3/3 each, native Metal and CGL 1160×700 pixel proof with 22 enabled hits and exact caller segment IDs.
+Run the gallery executable from an owned scratch directory with arguments `metal gallery.bmp` or `default gallery.bmp` (Mac CGL), or `d3d12 gallery.bmp` on an appropriate Windows host. Relative capture paths respect native FS scoping; the one-shot gallery validates pixels and then closes. Native current glass gate: Metal/CGL 1160×700, eight masked captions, 14 exact hits, one scene copy and two solid fallbacks; reduced-only frame has zero copies. No physical input, Windows/Linux rendering or full accessibility certification is claimed. Actual first gate: pure ownership check, VM/native semantics 3/3 each, native Metal and CGL 1160×700 pixel proof with 22 enabled hits and exact caller segment IDs.
 
 MIT. Apple and macOS names are used descriptively; no affiliation or endorsement is implied.
