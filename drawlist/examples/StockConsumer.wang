@@ -1,0 +1,11 @@
+import paint;
+import style;
+@Version("1")
+fn main(){
+    const dark=style.Dark();const light=style.Light();
+    var d=paint.Create(200,100,dark.Window,512,8);var l=paint.Create(200,100,light.Window,512,8);
+    Assert(style.Switch(d,dark,"switch",8,8,48,24,true,true));Assert(style.Checkbox(d,dark,"check",8,44,24,1,true));Assert(style.Radio(d,dark,"radio",70,44,24,true,true));
+    Assert(style.Switch(l,light,"switch",8,8,48,24,true,true));Assert(style.Checkbox(l,light,"check",8,44,24,1,true));Assert(style.Radio(l,light,"radio",70,44,24,true,true));
+    const a=d.Packet();const b=l.Packet();Assert(a.Ok&&b.Ok);AssertEq(a.HitSha256,b.HitSha256);Assert(a.Sha256!=b.Sha256);Assert(paint.InspectPacket(a.Data).Ok&&paint.InspectPacket(b.Data).Ok);
+    Io.Println("style WGDL "+a.Sha256+" "+b.Sha256+" hits "+a.HitSha256+" "+ToString(a.Commands)+"/"+ToString(a.Hits));
+}
