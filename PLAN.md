@@ -44,3 +44,11 @@
   Explicit SystemNative file picker optional typed OS service only; WangSelfDrawn
   remains independent, not an appearance fallback. First-party optional
   libraries all stock0, mode1 only user-supplied foreign C.
+
+- [x] Initial stock0 typed Metal native style drawlist independent consumer,
+  coherent GUI7d359bf/style62d925f exact v3 lock; actual 200×100 dark/light
+  controls, 14 palette interior pixel assertions, 164 commands/3 stable hits,
+  disabled no hit and closed first leaves second unchanged. Pure2/2 VM/native.
+  [Actual receipt and exact fixture](drawlist/README.md). Sampled Liquid
+  Glass/material typed extension, visible root UI, input and Win/Linux remain
+  open; historical hosted material evidence is not stock0 proof.

@@ -1,0 +1,9 @@
+[package]
+name = "styled-stock-surface"
+version = "0.1.0"
+entry = "src/Main.wang"
+
+[dependencies]
+paint = { git_package = { origin = "https://github.com/neko233-com/wang-gui", branch = "main", subdir = "drawlist" } }
+surface = { git_package = { origin = "https://github.com/neko233-com/wang-gui", branch = "main", subdir = "surface" } }
+style = { git_package = { origin = "https://github.com/neko233-com/wang-gui-style-apple", branch = "main", subdir = "drawlist" } }

@@ -40,3 +40,33 @@ ce4ce211e74800ba725a583954477b1132d377dec0952efdd6940742a2e60ec9
 (120 commands, 3 hits). This is pure native byte/semantic evidence, not
 a displayed GPU screenshot. Reproduce in a new owned ordinary package
 using the exact files in examples/ (Main.wang, wang.toml and wang.lock).
+
+## Actual stock0 typed GPU follow-up
+
+`examples/StockSurfaceConsumer.{wang,toml,lock}` ordinary installed typed
+consumer: exact style `62d925feb24e33c7b2e7bbaec2182e5a4f5db1ab`,
+GUI `7d359bf275413b0fa60e0ee995401f4c50408db3`, separate surface and paint
+same-origin v3 lock SHA
+`0b181d66f20eb08f620b2458deeda90690781e63d9d006cecc8a350e350b9360`.
+Actual strict7 modules/140 funcs/20 types ownership0 and two independent
+200×100 native Metal surfaces through Wang's checked provider, not root
+legacy host. Dark/light Switch/Checkbox/Radio and disabled switch, exact
+14 sampled interior RGBA colors (palette, track, knob, accent, background,
+disabled), same 3 stable semantic hits, disabled no hit, close first leaves
+second actual framebuffer unchanged. Native full framebuffer SHA:
+
+- Dark `ac65cb5aff28770cfb750150197770e6fd8d197f2be3944ae0b933302991da56`.
+- Light `ac9c0e632968c4329602fde9ef004eb12da3b94f4954ee99032215a85b21e7e9`.
+- WGDL dark `5412af4174573097f0d523960cf8edb3e503cfe5c7b14e8cca0cc81cedee87a5`,
+  light `a542d556ae7b969034f76cbbb4f2ba3f0f6106b8ba9b0350467bf3d3d2df079f`,
+  shared semantic `ce4ce211e74800ba725a583954477b1132d377dec0952efdd6940742a2e60ec9`,
+  164 commands / 3 hits.
+
+Exact compiler stock0 `0e5cca784e06c41dea1f259b2ca2af40bf61fbf2220c4f8d932457198c9f61b9`,
+native Mach-O `e71009febf3c6c0a5ef1a3607a60135e0440045a2b0f643431578a664e23234c`.
+Pure updated controls VM/native2/2. No external widgets, raw Ptr, system
+font or mode1. This verifies original Apple-inspired solid control tokens
+and geometry on the actual stock0 typed GPU. It is not true sampled Liquid
+Glass material, visible window, physical interaction, full font/texture or
+cross-platform parity. Existing historical material GPU receipts remain
+separate; sampled material typed migration is still open.
