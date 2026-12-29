@@ -1,0 +1,107 @@
+// One-shot reproducible gallery. args: metal|default|d3d12 <relative BMP>.
+// The output is this synthetic scene only, no application/private assets.
+import gui;
+import "../src/AppleStyle.wang" as apple;
+import fs;
+import os;
+@Version("1")
+
+fn Pixel(frame:bytes,w:int64,h:int64,x:int64,y:int64)->int64{
+    const at=(54+((h-1-y)*w+x)*4) as int32;
+    return (frame[at+2] as int64)*65536+(frame[at+1] as int64)*256+(frame[at] as int64);
+}
+fn Label(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,text:string,bg:int64,muted:bool){
+    var fg=t.Text;if(muted){fg=t.Muted;}
+    Assert(gui.label_sized(v,x,y,w,22,text,fg,bg));
+}
+fn Canvas(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,h:int64){
+    const cell:int64=16;
+    var iy:int64=0;
+    while(iy<h){var ix:int64=0;
+        while(ix<w){var c=t.CanvasEven;if((ix/cell+iy/cell)%2==1){c=t.CanvasOdd;}
+            gui.box(v,x+ix,y+iy,Math.Imin(cell,w-ix),Math.Imin(cell,h-iy),c);ix+=cell;}
+        iy+=cell;
+    }
+    const cx=x+w/2;const cy=y+h/2;
+    gui.line(v,cx-55,cy+18,cx,cy-22,t.Accent);gui.line(v,cx,cy-22,cx+50,cy+16,t.Accent);
+    apple.RoundedRect(v,cx-59,cy+14,8,8,4,t.Accent);apple.RoundedRect(v,cx-4,cy-26,8,8,4,t.Accent);
+    apple.RoundedRect(v,cx+46,cy+12,8,8,4,t.Accent);
+}
+fn Pane(v:gui.Ui,t:apple.Theme,x:int64,y:int64,w:int64,h:int64,prefix:string,appearance:string){
+    Assert(apple.RoundedRect(v,x,y,w,h,14,t.Window));
+    // Application chrome; there are no fake OS window controls.
+    Assert(apple.TitleBar(v,t,x+1,y+1,w-2,48,"Motion Studio",appearance+" appearance"));
+    Assert(apple.Toolbar(v,t,x+1,y+49,w-2,43));
+    const labels:List<string> =List.New();labels.Push("Setup");labels.Push("Animate");labels.Push("Preview");
+    if(t.IsDark){Assert(apple.Segmented(v,t,prefix+"mode/",x+14,y+57,246,27,labels,1,true,-1));}
+    else{
+        const ids:List<string> = List.New();ids.Push("setup");ids.Push("animate");ids.Push("preview");
+        Assert(apple.SegmentedIds(v,t,x+14,y+57,246,27,labels,ids,1,true,-1));
+    }
+    Assert(apple.IconButton(v,t,prefix+"play",x+w-112,y+57,37,27,"play","primary",false));
+    Assert(apple.IconButton(v,t,prefix+"more",x+w-67,y+57,37,27,"plus","normal",false));
+    const contentX=x+16;const contentW=w-32;
+    Assert(apple.Panel(v,t,contentX,y+107,contentW,208,"panel"));
+    Label(v,t,contentX+14,y+119,contentW-28,"Project settings",t.Panel,false);
+    Label(v,t,contentX+14,y+145,contentW-28,"Name",t.Panel,true);
+    Assert(apple.TextField(v,t,prefix+"name",contentX+14,y+170,contentW-28,28,"Motion / Idle","Name",true,true));
+    Label(v,t,contentX+14,y+211,contentW-28,"Auto preview",t.Panel,false);
+    Assert(apple.Toggle(v,t,prefix+"auto",contentX+contentW-60,y+209,46,24,true,true,false));
+    Label(v,t,contentX+14,y+245,contentW-28,"Show guide",t.Panel,false);
+    Assert(apple.Toggle(v,t,prefix+"guide",contentX+contentW-60,y+243,46,24,false,true,false));
+    Label(v,t,contentX+14,y+279,contentW-28,"Optional export settings",t.Panel,true);
+    Assert(apple.Panel(v,t,contentX,y+329,contentW,182,"grouped"));
+    Label(v,t,contentX+14,y+341,contentW-28,"Preview canvas",t.Field,false);
+    Canvas(v,t,contentX+14,y+370,contentW-28,124);
+    Assert(apple.FocusRing(v,t,contentX+14,y+370,contentW-28,124,5));
+    Assert(apple.Panel(v,t,contentX,y+525,contentW,80,"inset"));
+    Label(v,t,contentX+14,y+533,contentW-28,"Input states",t.Inset,false);
+    Assert(apple.TextField(v,t,prefix+"placeholder",contentX+14,y+560,contentW/2-20,28,"","Search…",true,false));
+    Assert(apple.TextField(v,t,prefix+"disabled-field",contentX+contentW/2+4,y+560,contentW/2-18,28,"Read only","",false,false));
+    Assert(apple.Button(v,t,prefix+"publish",contentX,y+620,126,30,"Publish","disabled",false));
+    Assert(apple.Button(v,t,prefix+"cancel",contentX+contentW-213,y+620,88,30,"Cancel","normal",false));
+    Assert(apple.Button(v,t,prefix+"apply",contentX+contentW-118,y+620,118,30,"Apply","primary",false));
+}
+fn main(){
+    const args=os.args();AssertEq(args.Len(),2);const backend=args.Get(0);const file=args.Get(1);
+    Assert(backend=="metal" || backend=="default" || backend=="d3d12");
+    var requested=backend;if(backend=="default"){requested="";}
+    const v=gui.window_backend("Wang GUI Style Apple",1160,700,false,requested);gui.poll(v);
+    Assert(v.width>=1120 && v.height>=680);
+    if(backend!="default"){AssertEq(gui.backend(v),backend);}
+    const light=apple.Light();const dark=apple.Dark();Assert(apple.ReadableTheme(light) && apple.ReadableTheme(dark));
+    gui.begin(v);gui.box(v,0,0,v.width,v.height,0x17191d);
+    const paneW=(v.width-48)/2;const height=v.height-24;
+    Pane(v,light,16,12,paneW,height,"light/","Light");
+    Pane(v,dark,32+paneW,12,paneW,height,"dark/","Dark");
+    const count=v.hits.Len();AssertEq(count,22);
+    var i:int32=0;var semantic:int32=0;
+    while(i<count){
+        const id=v.hits.Get(i).id;
+        Assert(!id.EndsWith("publish") && !id.EndsWith("disabled-field"));
+        if(id=="setup" || id=="animate" || id=="preview"){semantic+=1;}
+        Assert(!id.StartsWith("light/mode/"));i+=1;
+    }
+    AssertEq(semantic,3);
+    Assert(!apple.Button(v,light,"invalid",0,0,100,12,"No","normal",false));
+    Assert(!apple.Button(v,light,"invalid",0,0,100,24,"No","unknown",false));
+    Assert(!apple.RoundedRect(v,0,0,20,20,25,0xffffff));AssertEq(v.hits.Len(),count);
+    v.capture_path=file;gui.present(v);
+    const width=v.width;const h=v.height;const tag=gui.backend(v);gui.shutdown(v);
+    const frame=fs.read_byte_buf(file);AssertEq(frame.Len() as int64,54+width*h*4);
+    const lx:int64=16;const dx=32+paneW;const y:int64=12;
+    // Sample actual blank chrome, each theme's panel, selected segment,
+    // focus border, disabled fill, and unpainted gutter.
+    AssertEq(Pixel(frame,width,h,lx+paneW-10,y+100),light.Window);
+    AssertEq(Pixel(frame,width,h,dx+paneW-10,y+100),dark.Window);
+    AssertEq(Pixel(frame,width,h,lx+12,y+65),light.Toolbar);
+    AssertEq(Pixel(frame,width,h,dx+12,y+65),dark.Toolbar);
+    AssertEq(Pixel(frame,width,h,lx+14+82+10,y+61),light.Selected);
+    AssertEq(Pixel(frame,width,h,dx+14+82+10,y+61),dark.Selected);
+    AssertEq(Pixel(frame,width,h,lx+30,y+184),light.Focus);
+    AssertEq(Pixel(frame,width,h,dx+30,y+184),dark.Focus);
+    AssertEq(Pixel(frame,width,h,lx+16+3,y+635),light.Disabled);
+    AssertEq(Pixel(frame,width,h,dx+16+3,y+635),dark.Disabled);
+    AssertEq(Pixel(frame,width,h,lx+paneW+5,y+100),0x17191d);
+    Io.Println("apple-style-gallery-ok "+tag+" "+ToString(width)+"x"+ToString(h)+" hits="+ToString(count));
+}

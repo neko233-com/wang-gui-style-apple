@@ -1,0 +1,35 @@
+import "../src/AppleStyle.wang" as apple;
+@Version("1")
+
+@Test
+fn SemanticThemesHaveReadableTextAndFocusContrast(){
+    const light=apple.Light();const dark=apple.Dark();
+    Assert(!light.IsDark && dark.IsDark);
+    Assert(apple.ValidTheme(light) && apple.ValidTheme(dark));
+    Assert(apple.ReadableTheme(light));Assert(apple.ReadableTheme(dark));
+    Assert(light.CanvasEven!=light.CanvasOdd && dark.CanvasEven!=dark.CanvasOdd);
+    Assert(light.Accent!=light.Selected && dark.Accent!=dark.Selected);
+    Assert(Math.Abs(apple.ContrastRatio(0xffffff,0)-21.0)<0.00001);
+    AssertEq(apple.ContrastRatio(0,0),1.0);AssertEq(apple.ContrastRatio(-1,0),-1.0);
+    light.Focus=-1;Assert(!apple.ValidTheme(light));Assert(!apple.ReadableTheme(light));
+}
+
+@Test
+fn ControlStatesResolveExplicitColorsAndDisableHits(){
+    const t=apple.Dark();
+    const normal=apple.Resolve(t,"normal");Assert(normal.Ok && normal.Enabled && normal.Fill==t.Field && normal.Ink==t.Text);
+    const primary=apple.Resolve(t,"primary");Assert(primary.Ok && primary.Enabled && primary.Fill==t.Accent && primary.Ink==t.AccentText);
+    const selected=apple.Resolve(t,"selected");Assert(selected.Ok && selected.Fill==t.Selected && selected.Ink==t.SelectedText);
+    const pressed=apple.Resolve(t,"pressed");Assert(pressed.Ok && pressed.Fill==t.Selected);
+    const danger=apple.Resolve(t,"danger");Assert(danger.Ok && danger.Fill==t.Danger && danger.Ink==t.DangerText);
+    const disabled=apple.Resolve(t,"disabled");Assert(disabled.Ok && !disabled.Enabled && disabled.Ink==t.DisabledText);
+    Assert(!apple.Resolve(t,"unknown").Ok);t.Field=0x1000000;Assert(!apple.Resolve(t,"normal").Ok);
+}
+
+@Test
+fn SegmentedControlsPreserveDistinctCallerIds(){
+    const labels:List<string> = List.New();const ids:List<string> = List.New();
+    Assert(!apple.ValidSegmentIds(labels,ids));labels.Push("Setup");labels.Push("Animate");ids.Push("setup");
+    Assert(!apple.ValidSegmentIds(labels,ids));ids.Push("setup");Assert(!apple.ValidSegmentIds(labels,ids));
+    ids.Set(1,"animate");Assert(apple.ValidSegmentIds(labels,ids));ids.Set(0,"");Assert(!apple.ValidSegmentIds(labels,ids));
+}

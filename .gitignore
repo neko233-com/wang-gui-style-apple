@@ -1,0 +1,7 @@
+/build/
+/dist/
+/.wang/
+/.DS_Store
+*.bmp
+*.whm
+*.o

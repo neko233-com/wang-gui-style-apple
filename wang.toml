@@ -1,0 +1,8 @@
+[package]
+name = "wang-gui-style-apple"
+version = "0.1.0"
+entry = "src/AppleStyle.wang"
+description = "Independent compact Apple-inspired semantic styling for Wang GUI"
+
+[dependencies]
+gui = { git = "https://github.com/neko233-com/wang-gui", branch = "main" }
