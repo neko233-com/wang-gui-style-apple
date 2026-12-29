@@ -1,0 +1,12 @@
+import paint;
+import binary;
+import "../src/Controls.wang" as style;
+@Version("1")
+@Test
+fn ExplicitSampledIntentAndReducedTransparency(){
+    const dark=style.Dark();const light=style.Light();var frame=paint.CreateMaterialFrame(100,60,dark.Window,128,1);
+    Assert(frame.PushClip(6,4,44,30));const regular=style.MaterialPane(frame,dark,2,0,56,36,"regular",false);Assert(regular.Ok&&regular.SampledRequested&&!regular.SolidRequested);Assert(frame.PopClip());
+    const clear=style.MaterialPane(frame,light,60,4,36,30,"clear",false);Assert(clear.Ok&&clear.SampledRequested&&!clear.SolidRequested);Assert(frame.Hit("pane",6,4,44,30));const packet=frame.PacketV3();Assert(packet.Ok);AssertEq(packet.Commands,2);AssertEq(packet.Hits,1);Assert(paint.InspectPacketV3(packet.Data).Ok);AssertEq(packet.Data[32],4);AssertEq(packet.Data[33],72);AssertEq(binary.read_le(packet.Data,32+52,4),4);AssertEq(binary.read_le(packet.Data,32+56,4),768);AssertEq(binary.read_le(packet.Data,32+32,4),6);AssertEq(packet.Data[128],4);AssertEq(packet.Data[129],24);AssertEq(binary.read_le(packet.Data,128+52,4),2);AssertEq(binary.read_le(packet.Data,128+56,4),1024);
+    const invalid=style.MaterialPane(frame,dark,0,0,30,30,"opaque-native-fallback",false);Assert(!invalid.Ok&&!invalid.SampledRequested&&!invalid.SolidRequested);AssertEq(frame.Count(),2);
+    var reduced=paint.CreateMaterialFrame(100,60,dark.Window,128,1);Assert(reduced.PushClip(6,4,44,30));const solid=style.MaterialPane(reduced,dark,2,0,56,36,"regular",true);Assert(solid.Ok&&solid.SolidRequested&&!solid.SampledRequested);Assert(reduced.PopClip());const flat=reduced.PacketV3();Assert(flat.Ok&&flat.Commands>0);AssertEq(reduced.Panes,0);for i in 0..flat.Commands{const at=32+i*96;AssertEq(flat.Data[at],1);AssertEq(binary.read_le(flat.Data,at+32,4),6);AssertEq(binary.read_le(flat.Data,at+40,4),44);}
+}

@@ -14,3 +14,16 @@ pub fn Checkbox(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size
 pub fn Radio(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size:int64,on:bool,enabled:bool)->bool{
     return d.Radio(id,x,y,size,on,enabled,t.Border,t.Field,t.Accent,t.Disabled,t.Accent);
 }
+
+// Material intent only: sampled-requested is not GPU availability/receipt.
+pub class MaterialIntent { Ok:bool;Code:string;SampledRequested:bool;SolidRequested:bool; }
+fn BadMaterial(code:string)->MaterialIntent{return new MaterialIntent{Ok:false,Code:code,SampledRequested:false,SolidRequested:false};}
+pub fn MaterialPane(frame:paint.MaterialFrame,t:palette.Tokens,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->MaterialIntent{
+    if((variant!="regular"&&variant!="clear")||w<1||h<1){return BadMaterial("invalid_material_variant_or_extent");}
+    const radius=Math.Imin(12,Math.Imin(w,h)/2);var solid=t.Panel;if(variant=="clear"){solid=t.Toolbar;}
+    if(reducedTransparency){if(!frame.SolidRoundedRect(x,y,w,h,radius,solid,255)){return BadMaterial("solid_geometry_refused");}return new MaterialIntent{Ok:true,Code:"",SampledRequested:false,SolidRequested:true};}
+    var blur:int64=4;var refraction:int64=768;var opacity:int64=96;var rim:int64=160;
+    if(t.IsDark){opacity=72;rim=104;}if(variant=="clear"){blur=2;refraction=1024;opacity=24;}
+    if(!frame.Glass(x,y,w,h,radius,blur,refraction,384,t.Panel,opacity,0xffffff,rim)){return BadMaterial("material_geometry_refused");}
+    return new MaterialIntent{Ok:true,Code:"",SampledRequested:true,SolidRequested:false};
+}

@@ -70,3 +70,15 @@ and geometry on the actual stock0 typed GPU. It is not true sampled Liquid
 Glass material, visible window, physical interaction, full font/texture or
 cross-platform parity. Existing historical material GPU receipts remain
 separate; sampled material typed migration is still open.
+
+`MaterialPane(frame:paint.MaterialFrame,tokens,x,y,w,h,variant,reducedTransparency)`
+requests original `regular` or `clear` sampled material geometry using
+palette tint, blur, refraction and rim; returns `MaterialIntent` with explicit
+`SampledRequested`/`SolidRequested`, not GPU capability/receipt. Reduced
+transparency is an explicit caller preference and emits only solid Wang
+rounded geometry under current clip. Unknown variant refused without
+mutation; no fallback or system material. Exact pure GUI lock
+`acc59c534adce5744ac3db8d078e9b91f671b7ae`, strict5mod/173fn/23types,
+VM/native3/3 including existing controls; material v3 actual native provider
+not integrated yet. The earlier real stock0 solid control and isolated
+sampled GPU feasibility receipts remain separate; no iOS parity claim.

@@ -52,3 +52,9 @@
   [Actual receipt and exact fixture](drawlist/README.md). Sampled Liquid
   Glass/material typed extension, visible root UI, input and Win/Linux remain
   open; historical hosted material evidence is not stock0 proof.
+
+- [x] Pure original material intent regular/clear and explicit reduced-solid
+  preference, same current clip, palette tint/blur/refraction/rim; exact
+  GUIacc59c5 typed pin, source ownership0 and focused VM/native3/3. Distinct
+  Requested flags not sampled GPU proof; actual stock0 v3 provider/visible
+  OpenSpine still open.
