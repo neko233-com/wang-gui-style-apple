@@ -5,7 +5,7 @@ description: Apply original compact Apple-inspired light/dark native chrome to W
 
 # Wang GUI Style Apple
 
-Import the package as `apple` and the base GUI as `gui`. Read [API contracts](../../../docs/API.md) for exact bounds, theme fields and examples. Keep the consumer's direct GUI dependency at the exact same reviewed commit as the style package lock; a moving or independently pinned `Ui` source may be incompatible. Use `apple.Dark()` or `apple.Light()` and semantic colors, not copied Apple OS art, fonts, images or logos.
+Import the package as `AppleStyle` and the base GUI as `Gui`. Read [API contracts](../../../docs/API.md) for exact bounds, theme fields and examples. Keep the consumer's direct GUI dependency at the exact same reviewed commit as the style package lock; a moving or independently pinned `Ui` source may be incompatible. Use `AppleStyle.Dark()` or `AppleStyle.Light()` and semantic colors, not copied Apple OS art, fonts, images or logos.
 
 Compose existing layout with `Panel`, `Toolbar`, `TitleBar` (application chrome, actual OS controls remain native), `Button`/`IconButton`, `Segmented` or `SegmentedIds`, `TextField`, `Toggle`, `RoundedRect`, `FocusRing`. `SegmentedIds` is required when a consumer already has stable semantic action/debug IDs; do not register duplicate overlay hits. Disabled controls draw but register no hit. App owns selection, focus/input, caret/IME and validation; do not claim styled text fields implement an input engine. Preserve existing hierarchy/timeline and use `CanvasEven/Odd` for preview backgrounds. Colors are RGB24; check custom readability using `ReadableTheme`, `ContrastRatio` (not a blanket accessibility certification).
 

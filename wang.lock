@@ -1,8 +1,8 @@
-version = 2
+version = 3
 
 [[packages]]
-name = "gui"
+name = "Gui"
 git = "https://github.com/neko233-com/wang-gui"
 selector = "branch"
 tag = "main"
-commit = "bfa53d5a4f32a102d3aa1e491e6d6aba77d59864"
+commit = "b2d4d149b8b3fa8e043ce86cc003c1d4d20516af"

@@ -1,7 +1,7 @@
 // Original semantic, compact desktop styling. No native Apple APIs, logos,
 // Apple assets/fonts, screenshots or copied OS artwork are distributed.
-import gui;
-import "../drawlist/src/Palette.wang" as palette;
+import Gui;
+import "../drawlist/src/Palette.wang" as Palette;
 @Version("1")
 
 pub class Theme {
@@ -12,11 +12,11 @@ pub class Theme {
 }
 pub class ControlColors { Ok:bool; Enabled:bool; Fill:int64; Ink:int64; Border:int64; }
 
-fn FromTokens(t:palette.Tokens)->Theme{
+fn FromTokens(t:Palette.Tokens)->Theme{
     return new Theme{IsDark:t.IsDark,Window:t.Window,Panel:t.Panel,Toolbar:t.Toolbar,Field:t.Field,Inset:t.Inset,Border:t.Border,CanvasEven:t.CanvasEven,CanvasOdd:t.CanvasOdd,Text:t.Text,Muted:t.Muted,Accent:t.Accent,AccentText:t.AccentText,Selected:t.Selected,SelectedText:t.SelectedText,Disabled:t.Disabled,DisabledText:t.DisabledText,Focus:t.Focus,Danger:t.Danger,DangerText:t.DangerText};
 }
-pub fn Light()->Theme{return FromTokens(palette.Light());}
-pub fn Dark()->Theme{return FromTokens(palette.Dark());}
+pub fn Light()->Theme{return FromTokens(Palette.Light());}
+pub fn Dark()->Theme{return FromTokens(Palette.Dark());}
 fn Color(rgb:int64)->bool{return rgb>=0 && rgb<=0xffffff;}
 pub fn ValidTheme(t:Theme)->bool{
     return Color(t.Window)&&Color(t.Panel)&&Color(t.Toolbar)&&Color(t.Field)&&Color(t.Inset)&&Color(t.Border)&&Color(t.CanvasEven)&&Color(t.CanvasOdd)
@@ -68,22 +68,22 @@ fn InsetFor(radius:int64,distance:int64)->int64{
 }
 // Rounded surfaces are bounded integer strips through existing GPU quads.
 // No software framebuffer; the center is one quad and each cap ≤24 rows.
-pub fn RoundedRect(v:gui.Ui,x:int64,y:int64,w:int64,h:int64,radius:int64,fill:int64)->bool{
+pub fn RoundedRect(v:Gui.Ui,x:int64,y:int64,w:int64,h:int64,radius:int64,fill:int64)->bool{
     if(!Bounds(x,y,w,h) || radius<0 || radius>24 || !Color(fill)){return false;}
     const r=Radius(w,h,radius);
-    if(r==0){gui.box(v,x,y,w,h,fill);return true;}
-    gui.box(v,x,y+r,w,h-2*r,fill);
+    if(r==0){Gui.box(v,x,y,w,h,fill);return true;}
+    Gui.box(v,x,y+r,w,h-2*r,fill);
     var i:int64=0;
     while(i<r){
         const inset=InsetFor(r,i);const span=w-2*inset;
-        if(span>0){gui.box(v,x+inset,y+i,span,1,fill);gui.box(v,x+inset,y+h-i-1,span,1,fill);}
+        if(span>0){Gui.box(v,x+inset,y+i,span,1,fill);Gui.box(v,x+inset,y+h-i-1,span,1,fill);}
         i+=1;
     }
     return true;
 }
 // A two-pixel rounded outline without filling its interior. Caller may paint
 // content before or after it. Bounds remain inside the supplied rectangle.
-pub fn FocusRing(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,radius:int64)->bool{
+pub fn FocusRing(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,radius:int64)->bool{
     if(!ValidTheme(t) || !Bounds(x,y,w,h) || w<6 || h<6 || radius<0 || radius>24){return false;}
     const thickness:int64=2;const r=Radius(w,h,radius);const inner=Radius(w-4,h-4,Math.Imax(0,r-2));
     const cap=Math.Imin(h/2,Math.Imax(thickness,r));
@@ -91,27 +91,27 @@ pub fn FocusRing(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,radius:int64)-
     while(i<cap){
         const outside=InsetFor(r,i);
         if(i<thickness){
-            gui.box(v,x+outside,y+i,w-2*outside,1,t.Focus);gui.box(v,x+outside,y+h-i-1,w-2*outside,1,t.Focus);
+            Gui.box(v,x+outside,y+i,w-2*outside,1,t.Focus);Gui.box(v,x+outside,y+h-i-1,w-2*outside,1,t.Focus);
         }else{
             const inside=thickness+InsetFor(inner,i-thickness);const side=Math.Imax(0,inside-outside);
             if(side>0){
-                gui.box(v,x+outside,y+i,side,1,t.Focus);gui.box(v,x+w-inside,y+i,side,1,t.Focus);
-                gui.box(v,x+outside,y+h-i-1,side,1,t.Focus);gui.box(v,x+w-inside,y+h-i-1,side,1,t.Focus);
+                Gui.box(v,x+outside,y+i,side,1,t.Focus);Gui.box(v,x+w-inside,y+i,side,1,t.Focus);
+                Gui.box(v,x+outside,y+h-i-1,side,1,t.Focus);Gui.box(v,x+w-inside,y+h-i-1,side,1,t.Focus);
             }
         }
         i+=1;
     }
-    gui.box(v,x,y+cap,thickness,h-2*cap,t.Focus);gui.box(v,x+w-thickness,y+cap,thickness,h-2*cap,t.Focus);
+    Gui.box(v,x,y+cap,thickness,h-2*cap,t.Focus);Gui.box(v,x+w-thickness,y+cap,thickness,h-2*cap,t.Focus);
     return true;
 }
-fn Frame(v:gui.Ui,x:int64,y:int64,w:int64,h:int64,r:int64,fill:int64,border:int64,focused:bool,t:Theme)->bool{
+fn Frame(v:Gui.Ui,x:int64,y:int64,w:int64,h:int64,r:int64,fill:int64,border:int64,focused:bool,t:Theme)->bool{
     if(!RoundedRect(v,x,y,w,h,r,border)){return false;}
     const width:int64=1;
     if(w>2*width && h>2*width){RoundedRect(v,x+width,y+width,w-2*width,h-2*width,Math.Imax(0,r-width),fill);}
     if(focused){return FocusRing(v,t,x,y,w,h,r);}
     return true;
 }
-pub fn Panel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,kind:string)->bool{
+pub fn Panel(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,kind:string)->bool{
     if(!ValidTheme(t) || !Bounds(x,y,w,h)){return false;}
     if(kind=="window"){return RoundedRect(v,x,y,w,h,0,t.Window);}
     if(kind=="panel"){return Frame(v,x,y,w,h,8,t.Panel,t.Border,false,t);}
@@ -119,37 +119,37 @@ pub fn Panel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,kind:string)->bool
     if(kind=="grouped"){return Frame(v,x,y,w,h,10,t.Field,t.Border,false,t);}
     return false;
 }
-pub fn Toolbar(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64)->bool{
+pub fn Toolbar(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64)->bool{
     if(!ValidTheme(t) || !Bounds(x,y,w,h)){return false;}
-    gui.box(v,x,y,w,h,t.Toolbar);gui.box(v,x,y+h-1,w,1,t.Border);return true;
+    Gui.box(v,x,y,w,h,t.Toolbar);Gui.box(v,x,y+h-1,w,1,t.Border);return true;
 }
 // AppKit/Win32 own actual window controls. This is application chrome, not
 // an imitation operating-system title bar or traffic-light control.
-pub fn TitleBar(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,title:string,subtitle:string)->bool{
+pub fn TitleBar(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,title:string,subtitle:string)->bool{
     if(w<48 || w>2048 || h<28 || h>80 || (subtitle!="" && h<44) || !Toolbar(v,t,x,y,w,h)){return false;}
-    if(subtitle==""){return gui.label_sized(v,x+12,y+(h-24)/2,w-24,24,title,t.Text,t.Toolbar);}
-    return gui.label_sized(v,x+12,y+3,w-24,24,title,t.Text,t.Toolbar)
-        && gui.label_sized(v,x+12,y+27,w-24,16,subtitle,t.Muted,t.Toolbar);
+    if(subtitle==""){return Gui.label_sized(v,x+12,y+(h-24)/2,w-24,24,title,t.Text,t.Toolbar);}
+    return Gui.label_sized(v,x+12,y+3,w-24,24,title,t.Text,t.Toolbar)
+        && Gui.label_sized(v,x+12,y+27,w-24,16,subtitle,t.Muted,t.Toolbar);
 }
 fn ButtonBounds(x:int64,y:int64,w:int64,h:int64)->bool{
     return Bounds(x,y,w,h) && w>=24 && w<=2048 && h>=18 && h<=40;
 }
-pub fn Button(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,title:string,state:string,focused:bool)->bool{
+pub fn Button(v:Gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,title:string,state:string,focused:bool)->bool{
     const c=Resolve(t,state);
     if(!c.Ok || id=="" || !ButtonBounds(x,y,w,h)){return false;}
     if(!Frame(v,x,y,w,h,8,c.Fill,c.Border,focused && c.Enabled,t)){return false;}
     const textH=Math.Imin(24,h-4);const pad=Math.Imin(8,w/4);
-    if(!gui.label_sized(v,x+pad,y+(h-textH)/2,w-2*pad,textH,title,c.Ink,c.Fill)){return false;}
-    if(c.Enabled){gui.hit(v,id,x,y,w,h);}
+    if(!Gui.label_sized(v,x+pad,y+(h-textH)/2,w-2*pad,textH,title,c.Ink,c.Fill)){return false;}
+    if(c.Enabled){Gui.hit(v,id,x,y,w,h);}
     return true;
 }
-pub fn IconButton(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,kind:string,state:string,focused:bool)->bool{
+pub fn IconButton(v:Gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,kind:string,state:string,focused:bool)->bool{
     const c=Resolve(t,state);
     if(!c.Ok || id=="" || !ButtonBounds(x,y,w,h)){return false;}
     if(!Frame(v,x,y,w,h,8,c.Fill,c.Border,focused && c.Enabled,t)){return false;}
     const size=Math.Imin(20,Math.Imin(w,h)-6);
-    if(!gui.draw_icon(v,x+(w-size)/2,y+(h-size)/2,size,kind,c.Ink)){return false;}
-    if(c.Enabled){gui.hit(v,id,x,y,w,h);}return true;
+    if(!Gui.draw_icon(v,x+(w-size)/2,y+(h-size)/2,size,kind,c.Ink)){return false;}
+    if(c.Enabled){Gui.hit(v,id,x,y,w,h);}return true;
 }
 pub fn ValidSegmentIds(labels:List<string>,ids:List<string>)->bool{
     const count=labels.Len();
@@ -162,7 +162,7 @@ pub fn ValidSegmentIds(labels:List<string>,ids:List<string>)->bool{
     }
     return true;
 }
-pub fn Segmented(v:gui.Ui,t:Theme,prefix:string,x:int64,y:int64,w:int64,h:int64,labels:List<string>,selected:int32,enabled:bool,focused:int32)->bool{
+pub fn Segmented(v:Gui.Ui,t:Theme,prefix:string,x:int64,y:int64,w:int64,h:int64,labels:List<string>,selected:int32,enabled:bool,focused:int32)->bool{
     if(prefix=="" || prefix.Len()>110 || labels.Len()<1 || labels.Len()>12){return false;}
     const ids:List<string> = List.New();var i:int32=0;
     while(i<labels.Len()){ids.Push(prefix+"segment/"+ToString(i));i+=1;}
@@ -170,7 +170,7 @@ pub fn Segmented(v:gui.Ui,t:Theme,prefix:string,x:int64,y:int64,w:int64,h:int64,
 }
 // Preserve caller-owned semantic hit IDs, e.g. stable inspector/agent keys.
 // Duplicates or a missing ID are rejected before drawing any segment.
-pub fn SegmentedIds(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List<string>,ids:List<string>,selected:int32,enabled:bool,focused:int32)->bool{
+pub fn SegmentedIds(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List<string>,ids:List<string>,selected:int32,enabled:bool,focused:int32)->bool{
     const count=labels.Len();
     if(!ValidTheme(t) || !ValidSegmentIds(labels,ids) || !ButtonBounds(x,y,w,h) || selected< -1 || selected>=count
         || focused< -1 || focused>=count || w<2+(count as int64)*20){return false;}
@@ -183,31 +183,31 @@ pub fn SegmentedIds(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List
         var fill=background;var ink=t.Text;if(!enabled){ink=t.DisabledText;}
         if(i==selected && enabled){fill=t.Selected;ink=t.SelectedText;RoundedRect(v,left,y+1,right-left,h-2,7,fill);}
         const textH=Math.Imin(24,h-4);
-        if(!gui.label_sized(v,left+3,y+(h-textH)/2,right-left-6,textH,labels.Get(i),ink,fill)){return false;}
+        if(!Gui.label_sized(v,left+3,y+(h-textH)/2,right-left-6,textH,labels.Get(i),ink,fill)){return false;}
         if(enabled && i==focused){FocusRing(v,t,left,y+1,right-left,h-2,7);}
-        if(enabled){gui.hit(v,ids.Get(i),left,y+1,right-left,h-2);}
+        if(enabled){Gui.hit(v,ids.Get(i),left,y+1,right-left,h-2);}
         i+=1;
     }
     return true;
 }
 // Visual field only; application retains text, caret, IME and validation.
-pub fn TextField(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,text:string,placeholder:string,enabled:bool,focused:bool)->bool{
+pub fn TextField(v:Gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,text:string,placeholder:string,enabled:bool,focused:bool)->bool{
     if(!ValidTheme(t) || id=="" || !Bounds(x,y,w,h) || w<48 || w>2048 || h<20 || h>44){return false;}
     var fill=t.Field;var ink=t.Text;var content=text;
     if(text==""){ink=t.Muted;content=placeholder;}
     if(!enabled){fill=t.Disabled;ink=t.DisabledText;}
     if(!Frame(v,x,y,w,h,8,fill,t.Border,focused && enabled,t)){return false;}
     const textH=Math.Imin(24,h-4);
-    if(!gui.label_sized(v,x+8,y+(h-textH)/2,w-16,textH,content,ink,fill)){return false;}
-    if(enabled){gui.hit(v,id,x,y,w,h);}return true;
+    if(!Gui.label_sized(v,x+8,y+(h-textH)/2,w-16,textH,content,ink,fill)){return false;}
+    if(enabled){Gui.hit(v,id,x,y,w,h);}return true;
 }
-pub fn Toggle(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,on:bool,enabled:bool,focused:bool)->bool{
+pub fn Toggle(v:Gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,on:bool,enabled:bool,focused:bool)->bool{
     if(!ValidTheme(t) || id=="" || !Bounds(x,y,w,h) || h<20 || h>32 || w<h+8 || w>80){return false;}
     var fill=t.Inset;var knob=t.Text;if(on){fill=t.Accent;knob=t.AccentText;}if(!enabled){fill=t.Disabled;knob=t.DisabledText;}
     if(!Frame(v,x,y,w,h,h/2,fill,t.Border,focused && enabled,t)){return false;}
     const d=h-6;var left=x+3;if(on){left=x+w-d-3;}
     RoundedRect(v,left,y+3,d,d,d/2,knob);
-    if(enabled){gui.hit(v,id,x,y,w,h);}return true;
+    if(enabled){Gui.hit(v,id,x,y,w,h);}return true;
 }
 
 // Original sampled material inspired by layered functional navigation, not
@@ -245,14 +245,14 @@ pub fn GlassCaptionContrast(t:Theme,variant:string)->float64{
     if(ink>=Luminance(low) && ink<=Luminance(high)){return 1.0;}
     return Math.Min(ContrastRatio(t.Text,low),ContrastRatio(t.Text,high));
 }
-fn AlphaRoundedRect(v:gui.Ui,x:int64,y:int64,w:int64,h:int64,radius:int64,fill:int64,opacity:int64)->bool{
+fn AlphaRoundedRect(v:Gui.Ui,x:int64,y:int64,w:int64,h:int64,radius:int64,fill:int64,opacity:int64)->bool{
     if(!Bounds(x,y,w,h) || radius<0 || radius>24 || !Color(fill) || opacity<0 || opacity>255){return false;}
     const r=Radius(w,h,radius);
-    if(r==0){return gui.alpha_box(v,x,y,w,h,fill,opacity);}
-    if(h-2*r>0 && !gui.alpha_box(v,x,y+r,w,h-2*r,fill,opacity)){return false;}
+    if(r==0){return Gui.alpha_box(v,x,y,w,h,fill,opacity);}
+    if(h-2*r>0 && !Gui.alpha_box(v,x,y+r,w,h-2*r,fill,opacity)){return false;}
     var i:int64=0;
     while(i<r){const inset=InsetFor(r,i);const span=w-2*inset;
-        if(span>0 && (!gui.alpha_box(v,x+inset,y+i,span,1,fill,opacity) || !gui.alpha_box(v,x+inset,y+h-i-1,span,1,fill,opacity))){return false;}
+        if(span>0 && (!Gui.alpha_box(v,x+inset,y+i,span,1,fill,opacity) || !Gui.alpha_box(v,x+inset,y+h-i-1,span,1,fill,opacity))){return false;}
         i+=1;
     }
     return true;
@@ -260,11 +260,11 @@ fn AlphaRoundedRect(v:gui.Ui,x:int64,y:int64,w:int64,h:int64,radius:int64,fill:i
 fn EmptyGlass()->GlassResult{return new GlassResult{Ok:false,Sampled:false,Fallback:false,Reason:"invalid",MaskedCaptions:0,OpaqueCaptions:0};}
 // Draw all content before the first glass effect in a frame. Its native host
 // snapshots underlying content once; other panes sample the same scene.
-pub fn GlassPanel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
+pub fn GlassPanel(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
     const result=EmptyGlass();const preset=ResolveGlass(t,variant);
     if(!preset.Ok || !Bounds(x,y,w,h) || w<8 || h<8){return result;}
     const corner=Radius(w,h,24);
-    if(!reducedTransparency && gui.glass_material(v,x,y,w,h,preset.Tint,preset.Opacity,preset.Blur,corner,preset.Lens)){
+    if(!reducedTransparency && Gui.glass_material(v,x,y,w,h,preset.Tint,preset.Opacity,preset.Blur,corner,preset.Lens)){
         result.Ok=true;result.Sampled=true;result.Reason="sampled";return result;
     }
     // Explicit standard/solid material with the same shape, including the
@@ -275,7 +275,7 @@ pub fn GlassPanel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:strin
     else{result.Reason="gpu-material-unavailable";}
     return result;
 }
-pub fn GlassToolbar(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
+pub fn GlassToolbar(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->GlassResult{
     if(h<18 || h>80){return EmptyGlass();}
     return GlassPanel(v,t,x,y,w,h,variant,reducedTransparency);
 }
@@ -283,7 +283,7 @@ pub fn GlassToolbar(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,variant:str
 // transparent glyphs reveal the glass. Clear uses a localized translucent
 // scrim; an unsupported text-mask backend alone falls back to an opaque plate.
 // Exact caller IDs remain the sole hit registration.
-pub fn GlassSegmentedIds(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List<string>,ids:List<string>,selected:int32,enabled:bool,focused:int32,variant:string,reducedTransparency:bool)->GlassResult{
+pub fn GlassSegmentedIds(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels:List<string>,ids:List<string>,selected:int32,enabled:bool,focused:int32,variant:string,reducedTransparency:bool)->GlassResult{
     const count=labels.Len();
     if(!ReadableTheme(t) || !ValidSegmentIds(labels,ids) || !ButtonBounds(x,y,w,h) || selected< -1 || selected>=count
         || focused< -1 || focused>=count || w<8+(count as int64)*24 || GlassCaptionContrast(t,variant)<4.5){return EmptyGlass();}
@@ -310,22 +310,22 @@ pub fn GlassSegmentedIds(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,labels
         const textH=Math.Imin(24,ph-2);
         const textHeight=Math.Imax(12,textH);
         const tx=px+3;const ty=py+(ph-textHeight)/2;const tw=pw-6;
-        if(gui.label_mask_sized(v,tx,ty,tw,textHeight,labels.Get(i),ink)){
+        if(Gui.label_mask_sized(v,tx,ty,tw,textHeight,labels.Get(i),ink)){
             result.MaskedCaptions+=1;
         }else{
-            if(!RoundedRect(v,px,py,pw,ph,radius,fill) || !gui.label_sized(v,tx,ty,tw,textHeight,labels.Get(i),ink,fill)){
+            if(!RoundedRect(v,px,py,pw,ph,radius,fill) || !Gui.label_sized(v,tx,ty,tw,textHeight,labels.Get(i),ink,fill)){
                 result.Ok=false;return result;
             }
             result.OpaqueCaptions+=1;
         }
         if(enabled && focused==i){FocusRing(v,t,px,py,pw,ph,radius);}
-        if(enabled){gui.hit(v,ids.Get(i),left,y+2,right-left,h-4);}
+        if(enabled){Gui.hit(v,ids.Get(i),left,y+2,right-left,h-4);}
         i+=1;
     }
     return result;
 }
 // Icon-only floating control: vector glyph leaves the sampled material visible.
-pub fn GlassIconButton(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,kind:string,enabled:bool,focused:bool,variant:string,reducedTransparency:bool)->GlassResult{
+pub fn GlassIconButton(v:Gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int64,kind:string,enabled:bool,focused:bool,variant:string,reducedTransparency:bool)->GlassResult{
     if(!ReadableTheme(t) || !ButtonBounds(x,y,w,h) || id=="" || GlassCaptionContrast(t,variant)<4.5){return EmptyGlass();}
     if(!enabled){
         const result=EmptyGlass();result.Ok=IconButton(v,t,id,x,y,w,h,kind,"disabled",false);
@@ -340,14 +340,14 @@ pub fn GlassIconButton(v:gui.Ui,t:Theme,id:string,x:int64,y:int64,w:int64,h:int6
             RoundedRect(v,x+(w-plate)/2,y+(h-plate)/2,plate,plate,Math.Imin(10,plate/2),t.Field);
         }
     }
-    if(!gui.draw_icon(v,x+(w-size)/2,y+(h-size)/2,size,kind,t.Text)){result.Ok=false;return result;}
+    if(!Gui.draw_icon(v,x+(w-size)/2,y+(h-size)/2,size,kind,t.Text)){result.Ok=false;return result;}
     if(focused){FocusRing(v,t,x,y,w,h,Radius(w,h,24));}
-    gui.hit(v,id,x,y,w,h);return result;
+    Gui.hit(v,id,x,y,w,h);return result;
 }
 
 // Non-interactive floating caption/badge. No hit is registered; one sampled
 // surface and transparent cached glyphs, with explicit readable text fallback.
-pub fn GlassLabel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,text:string,variant:string,reducedTransparency:bool)->GlassResult{
+pub fn GlassLabel(v:Gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,text:string,variant:string,reducedTransparency:bool)->GlassResult{
     if(!ReadableTheme(t) || !Bounds(x,y,w,h) || w<40 || w>2048 || h<20 || h>40 || GlassCaptionContrast(t,variant)<4.5){return EmptyGlass();}
     const result=GlassPanel(v,t,x,y,w,h,variant,reducedTransparency);
     if(!result.Ok){return result;}
@@ -358,10 +358,10 @@ pub fn GlassLabel(v:gui.Ui,t:Theme,x:int64,y:int64,w:int64,h:int64,text:string,v
         }
     }
     const textH=Math.Imin(24,ph);
-    if(gui.label_mask_sized(v,px+4,py+(ph-textH)/2,pw-8,textH,text,t.Text)){
+    if(Gui.label_mask_sized(v,px+4,py+(ph-textH)/2,pw-8,textH,text,t.Text)){
         result.MaskedCaptions=1;
     }else{
-        if(!RoundedRect(v,px,py,pw,ph,radius,t.Field) || !gui.label_sized(v,px+4,py+(ph-textH)/2,pw-8,textH,text,t.Text,t.Field)){
+        if(!RoundedRect(v,px,py,pw,ph,radius,t.Field) || !Gui.label_sized(v,px+4,py+(ph-textH)/2,pw-8,textH,text,t.Text,t.Field)){
             result.Ok=false;return result;
         }
         result.OpaqueCaptions=1;

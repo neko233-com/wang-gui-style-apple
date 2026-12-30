@@ -58,3 +58,5 @@
   GUIacc59c5 typed pin, source ownership0 and focused VM/native3/3. Distinct
   Requested flags not sampled GPU proof; actual stock0 v3 provider/visible
   OpenSpine still open.
+
+- [x] Canonical module/dependency aliases and exact GUI root/drawlist source upgrade `b2d4d149b8b3fa8e043ce86cc003c1d4d20516af` via normal exact v3 install; strict ownership root33/1795/173 and drawlist5/249/42, focused root VM4/4 and drawlist VM/native3/3 each on compiler `b7c9c8a64b3e59d69c2d40139d49d520bb4056db38e4ac94c7d5b29cd414964b` with CWANG=0. No visible gallery or physical UI claim from this naming-only stage.

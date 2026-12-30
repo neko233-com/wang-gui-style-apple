@@ -1,46 +1,46 @@
-import "../src/AppleStyle.wang" as apple;
+import "../src/AppleStyle.wang" as AppleStyle;
 @Version("1")
 
 @Test
 fn SemanticThemesHaveReadableTextAndFocusContrast(){
-    const light=apple.Light();const dark=apple.Dark();
+    const light=AppleStyle.Light();const dark=AppleStyle.Dark();
     Assert(!light.IsDark && dark.IsDark);
-    Assert(apple.ValidTheme(light) && apple.ValidTheme(dark));
-    Assert(apple.ReadableTheme(light));Assert(apple.ReadableTheme(dark));
+    Assert(AppleStyle.ValidTheme(light) && AppleStyle.ValidTheme(dark));
+    Assert(AppleStyle.ReadableTheme(light));Assert(AppleStyle.ReadableTheme(dark));
     Assert(light.CanvasEven!=light.CanvasOdd && dark.CanvasEven!=dark.CanvasOdd);
     Assert(light.Accent!=light.Selected && dark.Accent!=dark.Selected);
-    Assert(Math.Abs(apple.ContrastRatio(0xffffff,0)-21.0)<0.00001);
-    AssertEq(apple.ContrastRatio(0,0),1.0);AssertEq(apple.ContrastRatio(-1,0),-1.0);
-    light.Focus=-1;Assert(!apple.ValidTheme(light));Assert(!apple.ReadableTheme(light));
+    Assert(Math.Abs(AppleStyle.ContrastRatio(0xffffff,0)-21.0)<0.00001);
+    AssertEq(AppleStyle.ContrastRatio(0,0),1.0);AssertEq(AppleStyle.ContrastRatio(-1,0),-1.0);
+    light.Focus=-1;Assert(!AppleStyle.ValidTheme(light));Assert(!AppleStyle.ReadableTheme(light));
 }
 
 @Test
 fn ControlStatesResolveExplicitColorsAndDisableHits(){
-    const t=apple.Dark();
-    const normal=apple.Resolve(t,"normal");Assert(normal.Ok && normal.Enabled && normal.Fill==t.Field && normal.Ink==t.Text);
-    const primary=apple.Resolve(t,"primary");Assert(primary.Ok && primary.Enabled && primary.Fill==t.Accent && primary.Ink==t.AccentText);
-    const selected=apple.Resolve(t,"selected");Assert(selected.Ok && selected.Fill==t.Selected && selected.Ink==t.SelectedText);
-    const pressed=apple.Resolve(t,"pressed");Assert(pressed.Ok && pressed.Fill==t.Selected);
-    const danger=apple.Resolve(t,"danger");Assert(danger.Ok && danger.Fill==t.Danger && danger.Ink==t.DangerText);
-    const disabled=apple.Resolve(t,"disabled");Assert(disabled.Ok && !disabled.Enabled && disabled.Ink==t.DisabledText);
-    Assert(!apple.Resolve(t,"unknown").Ok);t.Field=0x1000000;Assert(!apple.Resolve(t,"normal").Ok);
+    const t=AppleStyle.Dark();
+    const normal=AppleStyle.Resolve(t,"normal");Assert(normal.Ok && normal.Enabled && normal.Fill==t.Field && normal.Ink==t.Text);
+    const primary=AppleStyle.Resolve(t,"primary");Assert(primary.Ok && primary.Enabled && primary.Fill==t.Accent && primary.Ink==t.AccentText);
+    const selected=AppleStyle.Resolve(t,"selected");Assert(selected.Ok && selected.Fill==t.Selected && selected.Ink==t.SelectedText);
+    const pressed=AppleStyle.Resolve(t,"pressed");Assert(pressed.Ok && pressed.Fill==t.Selected);
+    const danger=AppleStyle.Resolve(t,"danger");Assert(danger.Ok && danger.Fill==t.Danger && danger.Ink==t.DangerText);
+    const disabled=AppleStyle.Resolve(t,"disabled");Assert(disabled.Ok && !disabled.Enabled && disabled.Ink==t.DisabledText);
+    Assert(!AppleStyle.Resolve(t,"unknown").Ok);t.Field=0x1000000;Assert(!AppleStyle.Resolve(t,"normal").Ok);
 }
 
 @Test
 fn SegmentedControlsPreserveDistinctCallerIds(){
     const labels:List<string> = List.New();const ids:List<string> = List.New();
-    Assert(!apple.ValidSegmentIds(labels,ids));labels.Push("Setup");labels.Push("Animate");ids.Push("setup");
-    Assert(!apple.ValidSegmentIds(labels,ids));ids.Push("setup");Assert(!apple.ValidSegmentIds(labels,ids));
-    ids.Set(1,"animate");Assert(apple.ValidSegmentIds(labels,ids));ids.Set(0,"");Assert(!apple.ValidSegmentIds(labels,ids));
+    Assert(!AppleStyle.ValidSegmentIds(labels,ids));labels.Push("Setup");labels.Push("Animate");ids.Push("setup");
+    Assert(!AppleStyle.ValidSegmentIds(labels,ids));ids.Push("setup");Assert(!AppleStyle.ValidSegmentIds(labels,ids));
+    ids.Set(1,"animate");Assert(AppleStyle.ValidSegmentIds(labels,ids));ids.Set(0,"");Assert(!AppleStyle.ValidSegmentIds(labels,ids));
 }
 
 @Test
 fn GlassVariantsAreExplicitBoundedAndDistinct(){
-    const l=apple.Light();const d=apple.Dark();const regular=apple.ResolveGlass(l,"regular");const clear=apple.ResolveGlass(d,"clear");
+    const l=AppleStyle.Light();const d=AppleStyle.Dark();const regular=AppleStyle.ResolveGlass(l,"regular");const clear=AppleStyle.ResolveGlass(d,"clear");
     Assert(regular.Ok && clear.Ok && regular.Tint==l.Panel && clear.Tint==d.Window);
     Assert(regular.Opacity>clear.Opacity && regular.Blur>clear.Blur && clear.Lens>regular.Lens);
-    Assert(apple.GlassCaptionContrast(l,"regular")>=4.5 && apple.GlassCaptionContrast(l,"clear")>=4.5);
-    Assert(apple.GlassCaptionContrast(d,"regular")>=4.5 && apple.GlassCaptionContrast(d,"clear")>=4.5);
+    Assert(AppleStyle.GlassCaptionContrast(l,"regular")>=4.5 && AppleStyle.GlassCaptionContrast(l,"clear")>=4.5);
+    Assert(AppleStyle.GlassCaptionContrast(d,"regular")>=4.5 && AppleStyle.GlassCaptionContrast(d,"clear")>=4.5);
     Assert(regular.Blur>=1 && regular.Blur<=24 && clear.Lens<=12);
-    Assert(!apple.ResolveGlass(l,"unknown").Ok);d.Focus=-1;Assert(!apple.ResolveGlass(d,"regular").Ok);
+    Assert(!AppleStyle.ResolveGlass(l,"unknown").Ok);d.Focus=-1;Assert(!AppleStyle.ResolveGlass(d,"regular").Ok);
 }

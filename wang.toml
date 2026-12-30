@@ -5,4 +5,4 @@ entry = "src/AppleStyle.wang"
 description = "Independent compact Apple-inspired semantic styling for Wang GUI"
 
 [dependencies]
-gui = { git = "https://github.com/neko233-com/wang-gui", branch = "main" }
+Gui = { git = "https://github.com/neko233-com/wang-gui", branch = "main" }

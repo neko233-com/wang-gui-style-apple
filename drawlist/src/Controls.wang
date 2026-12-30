@@ -1,24 +1,24 @@
 // Original theme tokens + shared pure WGDL geometry. No platform host.
-import paint;
-import "Palette.wang" as palette;
+import Paint;
+import "Palette.wang" as Palette;
 @Version("1")
-pub fn Light()->palette.Tokens{return palette.Light();}
-pub fn Dark()->palette.Tokens{return palette.Dark();}
-pub fn Switch(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,w:int64,h:int64,on:bool,enabled:bool)->bool{
+pub fn Light()->Palette.Tokens{return Palette.Light();}
+pub fn Dark()->Palette.Tokens{return Palette.Dark();}
+pub fn Switch(d:Paint.DrawList,t:Palette.Tokens,id:string,x:int64,y:int64,w:int64,h:int64,on:bool,enabled:bool)->bool{
     var knob=t.Text;if(on){knob=t.AccentText;}if(!enabled){knob=t.DisabledText;}
     return d.Switch(id,x,y,w,h,on,enabled,t.Accent,t.Inset,t.Disabled,knob);
 }
-pub fn Checkbox(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size:int64,state:int32,enabled:bool)->bool{
+pub fn Checkbox(d:Paint.DrawList,t:Palette.Tokens,id:string,x:int64,y:int64,size:int64,state:int32,enabled:bool)->bool{
     var ink=t.AccentText;if(!enabled){ink=t.DisabledText;}return d.Checkbox(id,x,y,size,state,enabled,t.Border,t.Field,t.Accent,t.Disabled,ink);
 }
-pub fn Radio(d:paint.DrawList,t:palette.Tokens,id:string,x:int64,y:int64,size:int64,on:bool,enabled:bool)->bool{
+pub fn Radio(d:Paint.DrawList,t:Palette.Tokens,id:string,x:int64,y:int64,size:int64,on:bool,enabled:bool)->bool{
     return d.Radio(id,x,y,size,on,enabled,t.Border,t.Field,t.Accent,t.Disabled,t.Accent);
 }
 
 // Material intent only: sampled-requested is not GPU availability/receipt.
 pub class MaterialIntent { Ok:bool;Code:string;SampledRequested:bool;SolidRequested:bool; }
 fn BadMaterial(code:string)->MaterialIntent{return new MaterialIntent{Ok:false,Code:code,SampledRequested:false,SolidRequested:false};}
-pub fn MaterialPane(frame:paint.MaterialFrame,t:palette.Tokens,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->MaterialIntent{
+pub fn MaterialPane(frame:Paint.MaterialFrame,t:Palette.Tokens,x:int64,y:int64,w:int64,h:int64,variant:string,reducedTransparency:bool)->MaterialIntent{
     if((variant!="regular"&&variant!="clear")||w<1||h<1){return BadMaterial("invalid_material_variant_or_extent");}
     const radius=Math.Imin(12,Math.Imin(w,h)/2);var solid=t.Panel;if(variant=="clear"){solid=t.Toolbar;}
     if(reducedTransparency){if(!frame.SolidRoundedRect(x,y,w,h,radius,solid,255)){return BadMaterial("solid_geometry_refused");}return new MaterialIntent{Ok:true,Code:"",SampledRequested:false,SolidRequested:true};}

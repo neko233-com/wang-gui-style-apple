@@ -12,30 +12,30 @@ Original, compact, Apple-inspired desktop UI styling for Wang GUI. Light and dar
 
 ## Install / 使用
 
-Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `9b08d1b532e666248d319b879c36805a698fd6e8`; consumers that also import `gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
+Pin compatible named commits in the consumer `wang.lock`. The current sampled-material style uses `wang-gui` exact main `b2d4d149b8b3fa8e043ce86cc003c1d4d20516af`; consumers that also import `Gui` directly must use the **same GUI commit** so the native `Ui` type has one source identity. Do not independently follow moving branch heads during a reproducible build.
 
 ```toml
 [dependencies]
-gui = { git = "https://github.com/neko233-com/wang-gui", branch = "main" }
-apple = { git = "https://github.com/neko233-com/wang-gui-style-apple", branch = "main" }
+Gui = { git = "https://github.com/neko233-com/wang-gui", branch = "main" }
+AppleStyle = { git = "https://github.com/neko233-com/wang-gui-style-apple", branch = "main" }
 ```
 
 Select a reviewed style commit, prepare both exact named sources, verify the lock, and commit it. `wang get .` and normal checks reuse the prepared cache. Use explicit upgrades only when both manifests/locks can be checked together. See [API contract](docs/API.md), [agent skill](.agents/skills/wang-gui-style-apple/SKILL.md) and [plan](PLAN.md).
 
 ```wang
-import gui;
-import apple;
+import Gui;
+import AppleStyle;
 @Version("1")
 
 fn main() {
-    const theme=apple.Dark();
-    const view=gui.window_backend("Studio",640,360,false,"metal");
-    gui.poll(view);gui.begin(view);
-    apple.Panel(view,theme,0,0,view.width,view.height,"window");
-    apple.Toolbar(view,theme,0,0,view.width,36);
-    apple.Button(view,theme,"save",12,6,112,24,"Save","primary",false);
-    gui.present(view);
-    gui.shutdown(view);
+    const theme=AppleStyle.Dark();
+    const view=Gui.window_backend("Studio",640,360,false,"metal");
+    Gui.poll(view);Gui.begin(view);
+    AppleStyle.Panel(view,theme,0,0,view.width,view.height,"window");
+    AppleStyle.Toolbar(view,theme,0,0,view.width,36);
+    AppleStyle.Button(view,theme,"save",12,6,112,24,"Save","primary",false);
+    Gui.present(view);
+    Gui.shutdown(view);
 }
 ```
 
@@ -43,7 +43,7 @@ fn main() {
 
 ## Sampled Glass / GPU 液态玻璃近似
 
-`GlassPanel`, `GlassToolbar`, `GlassSegmentedIds`, `GlassIconButton`, `GlassLabel` are original custom GPU material controls inspired by [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials), not Apple's OS API. First draw all content, then floating glass navigation/controls. The base GUI takes one immutable scene snapshot per frame and applies rounded masking, blur, edge lens displacement and a directional rim. Choose `regular` (more tint) or `clear` (more scene color) and pass an explicit `reducedTransparency` preference. Unsupported material (including DX12) returns an explicit solid fallback result, not fake sampling. Use `GlassSegmentedIds` to retain exact app action IDs. Cached transparent caption masks preserve sampled material; clear uses a translucent contrast scrim. Unsupported masks and disabled controls retain explicit readable fallback. Content panels remain standard readable surfaces.
+`GlassPanel`, `GlassToolbar`, `GlassSegmentedIds`, `GlassIconButton`, `GlassLabel` are original custom GPU material controls inspired by [Apple HIG Materials](https://developer.AppleStyle.com/design/human-interface-guidelines/materials), not Apple's OS API. First draw all content, then floating glass navigation/controls. The base GUI takes one immutable scene snapshot per frame and applies rounded masking, blur, edge lens displacement and a directional rim. Choose `regular` (more tint) or `clear` (more scene color) and pass an explicit `reducedTransparency` preference. Unsupported material (including DX12) returns an explicit solid fallback result, not fake sampling. Use `GlassSegmentedIds` to retain exact app action IDs. Cached transparent caption masks preserve sampled material; clear uses a translucent contrast scrim. Unsupported masks and disabled controls retain explicit readable fallback. Content panels remain standard readable surfaces.
 
 Verified actual Metal and CGL 1160×700 with 14 unique enabled hits, one scene copy and two explicit reduced-transparency fallback panels; a separate reduced-only frame copies zero. Pure style ownership clean and focused semantic tests 4/4 VM/native. `examples/GlassGallery.wang` is the real GPU proof.
 
