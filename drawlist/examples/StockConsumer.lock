@@ -1,17 +1,17 @@
 version = 3
 
 [[packages]]
-name = "paint"
+name = "Paint"
 git = "https://github.com/neko233-com/wang-gui"
 selector = "branch"
 tag = "main"
 subdir = "drawlist"
-commit = "be081ad1ece7bcd2bac7c2ed12a6fa6355420965"
+commit = "b2d4d149b8b3fa8e043ce86cc003c1d4d20516af"
 
 [[packages]]
-name = "style"
+name = "Style"
 git = "https://github.com/neko233-com/wang-gui-style-apple"
 selector = "branch"
 tag = "main"
 subdir = "drawlist"
-commit = "1f013bfc8e28fee3cc7ac7b738b532a206557c16"
+commit = "b7d403c6961c4cc9fb85a6e98091a000f2358d50"

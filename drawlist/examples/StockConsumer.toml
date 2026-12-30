@@ -4,5 +4,5 @@ version = "0.1.0"
 entry = "src/Main.wang"
 
 [dependencies]
-paint = { git_package = { origin = "https://github.com/neko233-com/wang-gui", branch = "main", subdir = "drawlist" } }
-style = { git_package = { origin = "https://github.com/neko233-com/wang-gui-style-apple", branch = "main", subdir = "drawlist" } }
+Paint = { git_package = { origin = "https://github.com/neko233-com/wang-gui", branch = "main", subdir = "drawlist" } }
+Style = { git_package = { origin = "https://github.com/neko233-com/wang-gui-style-apple", branch = "main", subdir = "drawlist" } }

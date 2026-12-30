@@ -82,3 +82,7 @@ mutation; no fallback or system material. Exact pure GUI lock
 VM/native3/3 including existing controls; material v3 actual native provider
 not integrated yet. The earlier real stock0 solid control and isolated
 sampled GPU feasibility receipts remain separate; no iOS parity claim.
+
+### Current canonical consumer pin
+
+The active `StockConsumer` / `StockSurfaceConsumer` examples use exact GUI `b2d4d149b8b3fa8e043ce86cc003c1d4d20516af` and style `b7d403c6961c4cc9fb85a6e98091a000f2358d50` (canonical aliases Paint/Style/Surface, normal v3 install). Actual stock0 Apple ARM64 run with compiler `b7c9c8a64b3e59d69c2d40139d49d520bb4056db38e4ac94c7d5b29cd414964b`: pure packet 120 commands/3 hits; independent typed Metal offscreen 164 commands/3 hits and all 14 palette checks, exact dark ac65cb5aff28770cfb750150197770e6fd8d197f2be3944ae0b933302991da56 and light ac9c0e632968c4329602fde9ef004eb12da3b94f4954ee99032215a85b21e7e9. Prior pinned receipts above are historical, not current source pins. No visible/physical UI or full sampled glass claim.

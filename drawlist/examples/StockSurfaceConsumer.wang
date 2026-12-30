@@ -1,17 +1,17 @@
-import paint;
-import style;
-import surface;
+import Paint;
+import Style;
+import Surface;
 @Version("1")
 fn px(raw:bytes,x:int32,y:int32,rgb:int64){const at=(y*200+x)*4;AssertEq(raw[at],((rgb/65536)%256) as int32);AssertEq(raw[at+1],((rgb/256)%256) as int32);AssertEq(raw[at+2],(rgb%256) as int32);AssertEq(raw[at+3],255);}
 fn main(){
-    const dark=style.Dark();const light=style.Light();var d=paint.Create(200,100,dark.Window,512,8);var l=paint.Create(200,100,light.Window,512,8);
-    Assert(style.Switch(d,dark,"switch",8,8,48,24,true,true));Assert(style.Checkbox(d,dark,"check",8,44,24,1,true));Assert(style.Radio(d,dark,"radio",70,44,24,true,true));Assert(style.Switch(d,dark,"disabled",110,8,48,24,false,false));
-    Assert(style.Switch(l,light,"switch",8,8,48,24,true,true));Assert(style.Checkbox(l,light,"check",8,44,24,1,true));Assert(style.Radio(l,light,"radio",70,44,24,true,true));Assert(style.Switch(l,light,"disabled",110,8,48,24,false,false));
+    const dark=Style.Dark();const light=Style.Light();var d=Paint.Create(200,100,dark.Window,512,8);var l=Paint.Create(200,100,light.Window,512,8);
+    Assert(Style.Switch(d,dark,"switch",8,8,48,24,true,true));Assert(Style.Checkbox(d,dark,"check",8,44,24,1,true));Assert(Style.Radio(d,dark,"radio",70,44,24,true,true));Assert(Style.Switch(d,dark,"disabled",110,8,48,24,false,false));
+    Assert(Style.Switch(l,light,"switch",8,8,48,24,true,true));Assert(Style.Checkbox(l,light,"check",8,44,24,1,true));Assert(Style.Radio(l,light,"radio",70,44,24,true,true));Assert(Style.Switch(l,light,"disabled",110,8,48,24,false,false));
     const a=d.Packet();const b=l.Packet();Assert(a.Ok&&b.Ok);AssertEq(a.HitSha256,b.HitSha256);Assert(a.Sha256!=b.Sha256);AssertEq(a.Hits,3);AssertEq(d.TopHit(120,20).Id,"");AssertEq(l.TopHit(120,20).Id,"");
-    const plan=paint.PlanOffscreenSurface(200,100,1,0);const pa=paint.PrepareSurfaceFrame(plan,a.Data);const pb=paint.PrepareSurfaceFrame(plan,b.Data);Assert(pa.Ok&&pb.Ok);
-    var first=surface.OpenOffscreen(200,100,1);var second=surface.OpenOffscreen(200,100,1);Assert(first.Ok&&second.Ok);Assert(Result.UnwrapOr(surface.Submit(first,pa.Data),false));Assert(Result.UnwrapOr(surface.Submit(second,pb.Data),false));
-    const rd=Result.UnwrapOr(surface.Readback(first,80000),Bytes.New(0));const rl=Result.UnwrapOr(surface.Readback(second,80000),Bytes.New(0));Assert(paint.InspectOpaqueReadback(plan,80000,rd)&&paint.InspectOpaqueReadback(plan,80000,rl));
+    const plan=Paint.PlanOffscreenSurface(200,100,1,0);const pa=Paint.PrepareSurfaceFrame(plan,a.Data);const pb=Paint.PrepareSurfaceFrame(plan,b.Data);Assert(pa.Ok&&pb.Ok);
+    var first=Surface.OpenOffscreen(200,100,1);var second=Surface.OpenOffscreen(200,100,1);Assert(first.Ok&&second.Ok);Assert(Result.UnwrapOr(Surface.Submit(first,pa.Data),false));Assert(Result.UnwrapOr(Surface.Submit(second,pb.Data),false));
+    const rd=Result.UnwrapOr(Surface.Readback(first,80000),Bytes.New(0));const rl=Result.UnwrapOr(Surface.Readback(second,80000),Bytes.New(0));Assert(Paint.InspectOpaqueReadback(plan,80000,rd)&&Paint.InspectOpaqueReadback(plan,80000,rl));
     px(rd,0,0,dark.Window);px(rl,0,0,light.Window);px(rd,20,20,dark.Accent);px(rl,20,20,light.Accent);px(rd,44,20,dark.AccentText);px(rl,44,20,light.AccentText);px(rd,11,50,dark.Accent);px(rl,11,50,light.Accent);px(rd,82,56,dark.Accent);px(rl,82,56,light.Accent);px(rd,146,20,dark.Disabled);px(rl,146,20,light.Disabled);px(rd,122,20,dark.DisabledText);px(rl,122,20,light.DisabledText);
-    const dh=Crypto.Sha256Hex(Crypto.HexEncode(rd));const lh=Crypto.Sha256Hex(Crypto.HexEncode(rl));Assert(dh!=lh);Assert(Result.UnwrapOr(surface.Close(first),false));AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(Result.UnwrapOr(surface.Readback(second,80000),Bytes.New(0)))),lh);Assert(Result.UnwrapOr(surface.Close(second),false));
+    const dh=Crypto.Sha256Hex(Crypto.HexEncode(rd));const lh=Crypto.Sha256Hex(Crypto.HexEncode(rl));Assert(dh!=lh);Assert(Result.UnwrapOr(Surface.Close(first),false));AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(Result.UnwrapOr(Surface.Readback(second,80000),Bytes.New(0)))),lh);Assert(Result.UnwrapOr(Surface.Close(second),false));
     Io.Println("style native Metal dark="+dh+" light="+lh+" WGDL="+a.Sha256+"/"+b.Sha256+" hits="+a.HitSha256+" "+ToString(a.Commands)+"/"+ToString(a.Hits));
 }
